@@ -6,8 +6,6 @@ namespace nori::core
 class mat4
 {
 public:
-    [[nodiscard]] static constexpr mat4 identity() noexcept;
-
     constexpr bool operator==(const mat4&) const noexcept = default;
 
     float m11;
@@ -26,29 +24,28 @@ public:
     float m42;
     float m43;
     float m44;
+
+    static const mat4 identity;
 };
 
-constexpr mat4 mat4::identity() noexcept
-{
-    return {
-        1.0f,
-        0.0f,
-        0.0f,
-        0.0f,
-        0.0f,
-        1.0f,
-        0.0f,
-        0.0f,
-        0.0f,
-        0.0f,
-        1.0f,
-        0.0f,
-        0.0f,
-        0.0f,
-        0.0f,
-        1.0f,
-    };
-}
+inline constexpr mat4 mat4::identity{
+    1.0f,
+    0.0f,
+    0.0f,
+    0.0f,
+    0.0f,
+    1.0f,
+    0.0f,
+    0.0f,
+    0.0f,
+    0.0f,
+    1.0f,
+    0.0f,
+    0.0f,
+    0.0f,
+    0.0f,
+    1.0f,
+};
 
 [[nodiscard]] constexpr mat4 transpose(const mat4& value) noexcept
 {

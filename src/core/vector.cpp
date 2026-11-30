@@ -4,36 +4,36 @@
 
 namespace nori::core
 {
-float vec2::length() const noexcept
+float length(vec2 value) noexcept
 {
-    return std::sqrt(length_squared());
+    return std::sqrt(length_squared(value));
 }
 
-vec2 vec2::normalized() const noexcept
+float length(vec3 value) noexcept
 {
-    const float len{length()};
-    return len == 0.0f ? vec2{} : *this / len;
+    return std::sqrt(length_squared(value));
 }
 
-float vec3::length() const noexcept
+float length(vec4 value) noexcept
 {
-    return std::sqrt(length_squared());
+    return std::sqrt(length_squared(value));
 }
 
-vec3 vec3::normalized() const noexcept
+vec2 normalize(vec2 value) noexcept
 {
-    const float len{length()};
-    return len == 0.0f ? vec3{} : *this / len;
+    const float len{length(value)};
+    return len == 0.0f ? vec2{} : value / len;
 }
 
-float vec4::length() const noexcept
+vec3 normalize(vec3 value) noexcept
 {
-    return std::sqrt(length_squared());
+    const float len{length(value)};
+    return len == 0.0f ? vec3{} : value / len;
 }
 
-vec4 vec4::normalized() const noexcept
+vec4 normalize(vec4 value) noexcept
 {
-    const float len{length()};
-    return len == 0.0f ? vec4{} : *this / len;
+    const float len{length(value)};
+    return len == 0.0f ? vec4{} : value / len;
 }
 } // namespace nori::core

@@ -209,7 +209,7 @@ void write_normal_mip(const DirectX::Image& source, DirectX::Image& destination)
                     ++sample_count;
                 }
             }
-            normal = normal.normalized();
+            normal = normalize(normal);
             auto encode = [](const float value)
             {
                 return static_cast<std::uint8_t>(std::clamp(value * 127.5f + 127.5f, 0.0f, 255.0f));

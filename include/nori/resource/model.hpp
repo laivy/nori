@@ -6,6 +6,7 @@
 #include <vector>
 
 #include <nori/core/matrix.hpp>
+#include <nori/core/quaternion.hpp>
 #include <nori/core/vector.hpp>
 #include <nori/resource/image.hpp>
 
@@ -16,7 +17,7 @@ struct model
     struct transform
     {
         core::vec3 translation;
-        core::vec4 rotation;
+        core::quat rotation;
         core::vec3 scale;
     };
 

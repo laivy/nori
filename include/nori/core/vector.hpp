@@ -5,10 +5,6 @@ namespace nori::core
 class vec2
 {
 public:
-    [[nodiscard]] constexpr float length_squared() const noexcept;
-    [[nodiscard]] float length() const noexcept;
-    [[nodiscard]] vec2 normalized() const noexcept;
-
     constexpr bool operator==(const vec2&) const noexcept = default;
     constexpr vec2& operator+=(vec2 rhs) noexcept;
     constexpr vec2& operator-=(vec2 rhs) noexcept;
@@ -22,10 +18,6 @@ public:
 class vec3
 {
 public:
-    [[nodiscard]] constexpr float length_squared() const noexcept;
-    [[nodiscard]] float length() const noexcept;
-    [[nodiscard]] vec3 normalized() const noexcept;
-
     constexpr bool operator==(const vec3&) const noexcept = default;
     constexpr vec3& operator+=(vec3 rhs) noexcept;
     constexpr vec3& operator-=(vec3 rhs) noexcept;
@@ -40,10 +32,6 @@ public:
 class vec4
 {
 public:
-    [[nodiscard]] constexpr float length_squared() const noexcept;
-    [[nodiscard]] float length() const noexcept;
-    [[nodiscard]] vec4 normalized() const noexcept;
-
     constexpr bool operator==(const vec4&) const noexcept = default;
     constexpr vec4& operator+=(vec4 rhs) noexcept;
     constexpr vec4& operator-=(vec4 rhs) noexcept;
@@ -281,18 +269,27 @@ constexpr vec4& vec4::operator/=(float rhs) noexcept
     };
 }
 
-constexpr float vec2::length_squared() const noexcept
+[[nodiscard]] constexpr float length_squared(vec2 value) noexcept
 {
-    return dot(*this, *this);
+    return dot(value, value);
 }
 
-constexpr float vec3::length_squared() const noexcept
+[[nodiscard]] constexpr float length_squared(vec3 value) noexcept
 {
-    return dot(*this, *this);
+    return dot(value, value);
 }
 
-constexpr float vec4::length_squared() const noexcept
+[[nodiscard]] constexpr float length_squared(vec4 value) noexcept
 {
-    return dot(*this, *this);
+    return dot(value, value);
 }
+
+[[nodiscard]] float length(vec2 value) noexcept;
+[[nodiscard]] float length(vec3 value) noexcept;
+[[nodiscard]] float length(vec4 value) noexcept;
+
+// Zero vectors normalize to zero
+[[nodiscard]] vec2 normalize(vec2 value) noexcept;
+[[nodiscard]] vec3 normalize(vec3 value) noexcept;
+[[nodiscard]] vec4 normalize(vec4 value) noexcept;
 } // namespace nori::core

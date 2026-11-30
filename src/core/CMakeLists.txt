@@ -19,6 +19,7 @@ target_sources(nori_core
             ${PROJECT_SOURCE_DIR}/include/nori/core/input_code.hpp
             ${PROJECT_SOURCE_DIR}/include/nori/core/matrix.hpp
             ${PROJECT_SOURCE_DIR}/include/nori/core/multicast_delegate.hpp
+            ${PROJECT_SOURCE_DIR}/include/nori/core/quaternion.hpp
             ${PROJECT_SOURCE_DIR}/include/nori/core/rtti.hpp
             ${PROJECT_SOURCE_DIR}/include/nori/core/slot_map.hpp
             ${PROJECT_SOURCE_DIR}/include/nori/core/timer.hpp
@@ -31,6 +32,7 @@ target_sources(nori_core
         encoding.cpp
         input.cpp
         input_internal.hpp
+        quaternion.cpp
         timer.cpp
         transform.cpp
         vector.cpp

@@ -44,10 +44,10 @@ TEST(matrix_test, row_major)
     };
     constexpr nori::core::vec4 point{1.0f, 2.0f, 3.0f, 1.0f};
 
-    static_assert(point * nori::core::mat4::identity() == point);
+    static_assert(point * nori::core::mat4::identity == point);
     static_assert(point * translation == nori::core::vec4{11.0f, 22.0f, 33.0f, 1.0f});
     static_assert(point * translation * scale == nori::core::vec4{22.0f, 66.0f, 132.0f, 1.0f});
-    static_assert(translation * nori::core::mat4::identity() == translation);
+    static_assert(translation * nori::core::mat4::identity == translation);
     static_assert(point * (translation * scale) == point * translation * scale);
     static_assert(transpose(transpose(translation)) == translation);
 }

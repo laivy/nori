@@ -11,6 +11,7 @@ if(TARGET nori::core)
             core/hash_test.cpp
             core/matrix_test.cpp
             core/multicast_delegate_test.cpp
+            core/quaternion_test.cpp
             core/rtti_test.cpp
             core/slot_map_test.cpp
             core/timer_test.cpp

@@ -6,9 +6,9 @@ namespace
 {
 TEST(transform_test, identity)
 {
-    const auto matrix{nori::core::transform_matrix(nori::core::transform::identity)};
+    const auto matrix{nori::core::to_mat4(nori::core::transform::identity)};
     const auto composed{nori::core::compose_transform(nori::core::transform::identity, nori::core::transform::identity)};
-    EXPECT_EQ(matrix, nori::core::mat4::identity());
+    EXPECT_EQ(matrix, nori::core::mat4::identity);
     EXPECT_FLOAT_EQ(composed.position.x, 0.0f);
     EXPECT_FLOAT_EQ(composed.rotation.w, 1.0f);
     EXPECT_FLOAT_EQ(composed.scale.x, 1.0f);
@@ -19,7 +19,7 @@ TEST(transform_test, relative_round_trip)
     auto parent{nori::core::transform::identity};
     parent.position = {2.0f, 3.0f, 4.0f};
     parent.scale = {2.0f, 2.0f, 2.0f};
-    parent.rotation = nori::core::axis_rotation({0.0f, 0.0f, 1.0f}, 0.5f);
+    parent.rotation = nori::core::quat{{0.0f, 0.0f, 1.0f}, 0.5f};
     auto child{nori::core::transform::identity};
     child.position = {1.0f, -2.0f, 3.0f};
     const auto world{nori::core::compose_transform(parent, child)};

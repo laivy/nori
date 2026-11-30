@@ -17,11 +17,11 @@ TEST(vector_test, vec2)
     static_assert(2.0f * lhs == nori::core::vec2{6.0f, 8.0f});
     static_assert(lhs / 2.0f == nori::core::vec2{1.5f, 2.0f});
     static_assert(dot(lhs, rhs) == 11.0f);
-    static_assert(lhs.length_squared() == 25.0f);
+    static_assert(length_squared(lhs) == 25.0f);
 
-    EXPECT_FLOAT_EQ(lhs.length(), 5.0f);
+    EXPECT_FLOAT_EQ(length(lhs), 5.0f);
     constexpr nori::core::vec2 expected{0.6f, 0.8f};
-    EXPECT_EQ(lhs.normalized(), expected);
+    EXPECT_EQ(normalize(lhs), expected);
 }
 
 TEST(vector_test, vec3)
@@ -38,11 +38,11 @@ TEST(vector_test, vec3)
     static_assert(dot(lhs, rhs) == 32.0f);
     static_assert(cross(lhs, rhs) == nori::core::vec3{-3.0f, 6.0f, -3.0f});
     constexpr nori::core::vec3 length_value{2.0f, 3.0f, 6.0f};
-    static_assert(length_value.length_squared() == 49.0f);
+    static_assert(length_squared(length_value) == 49.0f);
 
-    EXPECT_FLOAT_EQ(length_value.length(), 7.0f);
+    EXPECT_FLOAT_EQ(length(length_value), 7.0f);
     constexpr nori::core::vec3 expected{0.0f, 0.6f, 0.8f};
-    EXPECT_EQ((nori::core::vec3{0.0f, 3.0f, 4.0f}.normalized()), expected);
+    EXPECT_EQ((normalize(nori::core::vec3{0.0f, 3.0f, 4.0f})), expected);
 }
 
 TEST(vector_test, vec4)
@@ -58,17 +58,17 @@ TEST(vector_test, vec4)
     static_assert(lhs / 2.0f == nori::core::vec4{0.5f, 1.0f, 1.5f, 2.0f});
     static_assert(dot(lhs, rhs) == 20.0f);
     constexpr nori::core::vec4 length_value{1.0f, 2.0f, 2.0f, 0.0f};
-    static_assert(length_value.length_squared() == 9.0f);
+    static_assert(length_squared(length_value) == 9.0f);
 
-    EXPECT_FLOAT_EQ(length_value.length(), 3.0f);
+    EXPECT_FLOAT_EQ(length(length_value), 3.0f);
     constexpr nori::core::vec4 expected{0.0f, 0.0f, 0.0f, 1.0f};
-    EXPECT_EQ((nori::core::vec4{0.0f, 0.0f, 0.0f, 2.0f}.normalized()), expected);
+    EXPECT_EQ((normalize(nori::core::vec4{0.0f, 0.0f, 0.0f, 2.0f})), expected);
 }
 
 TEST(vector_test, zero_normalization)
 {
-    EXPECT_EQ(nori::core::vec2{}.normalized(), nori::core::vec2{});
-    EXPECT_EQ(nori::core::vec3{}.normalized(), nori::core::vec3{});
-    EXPECT_EQ(nori::core::vec4{}.normalized(), nori::core::vec4{});
+    EXPECT_EQ(normalize(nori::core::vec2{}), nori::core::vec2{});
+    EXPECT_EQ(normalize(nori::core::vec3{}), nori::core::vec3{});
+    EXPECT_EQ(normalize(nori::core::vec4{}), nori::core::vec4{});
 }
 } // namespace

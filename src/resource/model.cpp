@@ -138,9 +138,14 @@ nori::core::vec4 read_vec4(model_reader& reader)
     return {reader.read<float>(), reader.read<float>(), reader.read<float>(), reader.read<float>()};
 }
 
+nori::core::quat read_quat(model_reader& reader)
+{
+    return {reader.read<float>(), reader.read<float>(), reader.read<float>(), reader.read<float>()};
+}
+
 model::transform read_transform(model_reader& reader)
 {
-    return {read_vec3(reader), read_vec4(reader), read_vec3(reader)};
+    return {read_vec3(reader), read_quat(reader), read_vec3(reader)};
 }
 
 model::node read_node(model_reader& reader)

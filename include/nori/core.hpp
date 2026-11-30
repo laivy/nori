@@ -11,6 +11,7 @@
 #include <nori/core/input_code.hpp>
 #include <nori/core/matrix.hpp>
 #include <nori/core/multicast_delegate.hpp>
+#include <nori/core/quaternion.hpp>
 #include <nori/core/rtti.hpp>
 #include <nori/core/slot_map.hpp>
 #include <nori/core/timer.hpp>
