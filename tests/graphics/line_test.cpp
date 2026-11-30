@@ -94,8 +94,8 @@ TEST_F(line_test, preserves_diagonal_coverage_when_reversing_endpoints_under_non
     const auto record = [](command_encoder& encoder, bool reverse)
     {
         encoder.set_viewport({{4.0f, 4.0f}, {48.0f, 24.0f}, {0.0f, 1.0f}});
-        const core::vec2 start{-8.0f, 8.0f};
-        const core::vec2 end{56.0f, 40.0f};
+        const math::vec2 start{-8.0f, 8.0f};
+        const math::vec2 end{56.0f, 40.0f};
         encoder.draw_line({reverse ? end : start, reverse ? start : end, 6.0f, {0.5f, 1.0f, 0.0f, 0.5f}});
     };
     const auto forward{draw_and_read_pixels([&](command_encoder& encoder)

@@ -13,21 +13,14 @@ target_sources(nori_core
             ${PROJECT_SOURCE_DIR}/include/nori/core/endian.hpp
             ${PROJECT_SOURCE_DIR}/include/nori/core/handle.hpp
             ${PROJECT_SOURCE_DIR}/include/nori/core/hash.hpp
-            ${PROJECT_SOURCE_DIR}/include/nori/core/matrix.hpp
             ${PROJECT_SOURCE_DIR}/include/nori/core/multicast_delegate.hpp
-            ${PROJECT_SOURCE_DIR}/include/nori/core/quaternion.hpp
             ${PROJECT_SOURCE_DIR}/include/nori/core/rtti.hpp
             ${PROJECT_SOURCE_DIR}/include/nori/core/slot_map.hpp
             ${PROJECT_SOURCE_DIR}/include/nori/core/timer.hpp
-            ${PROJECT_SOURCE_DIR}/include/nori/core/transform.hpp
-            ${PROJECT_SOURCE_DIR}/include/nori/core/vector.hpp
     PRIVATE
         abort.cpp
         encoding.cpp
-        quaternion.cpp
         timer.cpp
-        transform.cpp
-        vector.cpp
 )
 
 nori_configure_target(nori_core)

@@ -5,9 +5,9 @@
 #include <string>
 #include <vector>
 
-#include <nori/core/matrix.hpp>
-#include <nori/core/quaternion.hpp>
-#include <nori/core/vector.hpp>
+#include <nori/math/matrix.hpp>
+#include <nori/math/quaternion.hpp>
+#include <nori/math/vector.hpp>
 #include <nori/resource/image.hpp>
 
 namespace nori::resource
@@ -16,9 +16,9 @@ struct model
 {
     struct transform
     {
-        core::vec3 translation;
-        core::quat rotation;
-        core::vec3 scale;
+        math::vec3 translation;
+        math::quat rotation;
+        math::vec3 scale;
     };
 
     struct node
@@ -32,11 +32,11 @@ struct model
 
     struct vertex
     {
-        core::vec3 position;
-        core::vec3 normal;
-        core::vec3 tangent;
+        math::vec3 position;
+        math::vec3 normal;
+        math::vec3 tangent;
         float tangent_sign;
-        core::vec2 uv;
+        math::vec2 uv;
         std::array<std::uint32_t, 4> joint_node_indices;
         std::array<float, 4> joint_weights;
     };
@@ -44,7 +44,7 @@ struct model
     struct joint
     {
         std::uint32_t node_index;
-        core::mat4 inverse_bind_matrix;
+        math::mat4 inverse_bind_matrix;
     };
 
     struct mesh
@@ -59,10 +59,10 @@ struct model
     struct material
     {
         std::string name;
-        core::vec4 base_color;
+        math::vec4 base_color;
         float roughness;
         float metalness;
-        core::vec3 emission;
+        math::vec3 emission;
         float opacity;
         std::optional<std::uint32_t> base_color_texture_index;
         std::optional<std::uint32_t> normal_texture_index;

@@ -8,14 +8,20 @@ if(TARGET nori::core)
             core/encoding_test.cpp
             core/endian_test.cpp
             core/hash_test.cpp
-            core/matrix_test.cpp
             core/multicast_delegate_test.cpp
-            core/quaternion_test.cpp
             core/rtti_test.cpp
             core/slot_map_test.cpp
             core/timer_test.cpp
-            core/transform_test.cpp
-            core/vector_test.cpp
+    )
+endif()
+
+if(TARGET nori::math)
+    nori_add_test(nori_math_tests nori::math unit
+        SOURCES
+            math/matrix_test.cpp
+            math/quaternion_test.cpp
+            math/transform_test.cpp
+            math/vector_test.cpp
     )
 endif()
 

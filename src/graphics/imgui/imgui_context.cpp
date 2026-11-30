@@ -59,7 +59,7 @@ bool context::process_window_message(HWND hwnd, UINT message, WPARAM w_param, LP
     return ::ImGui_ImplWin32_WndProcHandler(hwnd, message, w_param, l_param) != 0;
 }
 
-void context::begin_frame(core::vec2 render_target_size)
+void context::begin_frame(math::vec2 render_target_size)
 {
     render_target_size_ = render_target_size;
     ::ImGui_ImplDX12_NewFrame();

@@ -128,17 +128,17 @@ std::optional<std::uint32_t> read_optional_index(model_reader& reader)
     return index;
 }
 
-nori::core::vec3 read_vec3(model_reader& reader)
+nori::math::vec3 read_vec3(model_reader& reader)
 {
     return {reader.read<float>(), reader.read<float>(), reader.read<float>()};
 }
 
-nori::core::vec4 read_vec4(model_reader& reader)
+nori::math::vec4 read_vec4(model_reader& reader)
 {
     return {reader.read<float>(), reader.read<float>(), reader.read<float>(), reader.read<float>()};
 }
 
-nori::core::quat read_quat(model_reader& reader)
+nori::math::quat read_quat(model_reader& reader)
 {
     return {reader.read<float>(), reader.read<float>(), reader.read<float>(), reader.read<float>()};
 }

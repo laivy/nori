@@ -1,19 +1,19 @@
-#include <nori/core/transform.hpp>
+#include <nori/math/transform.hpp>
 
 namespace
 {
-nori::core::vec3 product(nori::core::vec3 a, nori::core::vec3 b)
+nori::math::vec3 product(nori::math::vec3 a, nori::math::vec3 b)
 {
     return {a.x * b.x, a.y * b.y, a.z * b.z};
 }
 
-nori::core::vec3 quotient(nori::core::vec3 a, nori::core::vec3 b)
+nori::math::vec3 quotient(nori::math::vec3 a, nori::math::vec3 b)
 {
     return {a.x / b.x, a.y / b.y, a.z / b.z};
 }
 }
 
-namespace nori::core
+namespace nori::math
 {
 transform compose_transform(const transform& parent, const transform& relative)
 {

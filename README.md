@@ -9,18 +9,21 @@
 
 | 모듈       | 기능                                                                         |
 |------------|------------------------------------------------------------------------------|
-| `core`     | 핸들, 자료구조, 타입 시스템, 이벤트, 인코딩, 해시, 타이머 및 수학 연산 |
+| `core`     | 핸들, 자료구조, 타입 시스템, 이벤트, 인코딩, 해시, 타이머                     |
+| `math`     | 벡터, 행렬, 쿼터니언, TRS 및 수학 연산                                       |
 | `resource` | 리소스 트리, 경로, 핸들, 직렬화                                              |
 | `asset`    | 이미지, 모델, 셰이더와 바이너리 에셋 cooking                                 |
 | `graphics` | DirectX 12 렌더링, 선택적 Dear ImGui 연동                                    |
 
 애플리케이션 실행 루프, 윈도우 및 입력 관리는 제공하지 않는다. 실행 흐름과 플랫폼 기능은 사용자가 관리한다.
 
+`core`와 `math`는 서로 독립적이다. `resource`는 두 모듈에 의존하고 `asset`, `graphics`는 `core`, `math`, `resource`에 의존한다. `NORI_BUILD_MATH`로 수학 모듈을 선택하며, `resource`를 활성화하면 `math`도 활성화된다.
+
 ## 수학 API
 
-`nori::core`의 수학 타입은 public 데이터 멤버를 가진 값 타입이며 수학 연산은 비멤버 함수로 제공한다. 산술·비교 연산자는 일반적인 C++ 관례를 따른다.
+`nori::math`의 수학 타입은 public 데이터 멤버를 가진 값 타입이며 수학 연산은 비멤버 함수로 제공한다. 산술·비교 연산자는 일반적인 C++ 관례를 따른다.
 
-- `length(v)`, `length_squared(v)`, `normalize(v)`, `dot(a, b)`, `cross(a, b)`
+- `nori::math::length(v)`, `nori::math::length_squared(v)`, `nori::math::normalize(v)`, `nori::math::dot(a, b)`, `nori::math::cross(a, b)`
 - `quat{axis, radians}`, `quat{euler_angles}`, `quat{from, to}`: 회전 생성
 - `rotate(q, v)`, `inverse(q)`, `nlerp(a, b, t)`, `slerp(a, b, t)`: 쿼터니언 연산
 - `to_mat4(q)`, `to_quat(m)`, `to_euler(q)`, `to_mat4(pose)`: 표현 변환

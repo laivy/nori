@@ -1,11 +1,11 @@
 #include <algorithm>
 #include <cmath>
 
-#include <nori/core/quaternion.hpp>
+#include <nori/math/quaternion.hpp>
 
 namespace
 {
-nori::core::quat blend(nori::core::quat from, nori::core::quat to, float a, float b) noexcept
+nori::math::quat blend(nori::math::quat from, nori::math::quat to, float a, float b) noexcept
 {
     return {
         a * from.x + b * to.x,
@@ -16,7 +16,7 @@ nori::core::quat blend(nori::core::quat from, nori::core::quat to, float a, floa
 }
 }
 
-namespace nori::core
+namespace nori::math
 {
 quat::quat(vec3 axis, float radians) noexcept
     : x{axis.x * std::sin(radians * 0.5f)}, y{axis.y * std::sin(radians * 0.5f)}, z{axis.z * std::sin(radians * 0.5f)}, w{std::cos(radians * 0.5f)}

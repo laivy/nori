@@ -19,7 +19,7 @@
 #include <nori/asset.hpp>
 #include <nori/core/encoding.hpp>
 #include <nori/core/endian.hpp>
-#include <nori/core/vector.hpp>
+#include <nori/math/vector.hpp>
 
 #include "file_io.hpp"
 #include "image_decode.hpp"
@@ -103,11 +103,11 @@ private:
 
 struct cooked_vertex
 {
-    nori::core::vec3 position;
-    nori::core::vec3 normal;
-    nori::core::vec3 tangent;
+    nori::math::vec3 position;
+    nori::math::vec3 normal;
+    nori::math::vec3 tangent;
     float tangent_sign;
-    nori::core::vec2 uv;
+    nori::math::vec2 uv;
     std::array<std::uint32_t, 4> joints;
     std::array<float, 4> weights;
 };
@@ -148,23 +148,23 @@ std::string mesh_name(const std::size_t index)
     return std::to_string(index);
 }
 
-nori::core::vec2 to_vec2(ufbx_vec2 value)
+nori::math::vec2 to_vec2(ufbx_vec2 value)
 {
     return {static_cast<float>(value.x), static_cast<float>(value.y)};
 }
 
-nori::core::vec3 to_vec3(ufbx_vec3 value)
+nori::math::vec3 to_vec3(ufbx_vec3 value)
 {
     return {static_cast<float>(value.x), static_cast<float>(value.y), static_cast<float>(value.z)};
 }
 
-void write_vec2(binary_writer& writer, nori::core::vec2 value)
+void write_vec2(binary_writer& writer, nori::math::vec2 value)
 {
     writer.write_f32(value.x);
     writer.write_f32(value.y);
 }
 
-void write_vec3(binary_writer& writer, nori::core::vec3 value)
+void write_vec3(binary_writer& writer, nori::math::vec3 value)
 {
     writer.write_f32(value.x);
     writer.write_f32(value.y);

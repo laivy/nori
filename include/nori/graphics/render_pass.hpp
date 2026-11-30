@@ -4,7 +4,7 @@
 #include <vector>
 
 #include <nori/core/handle.hpp>
-#include <nori/core/vector.hpp>
+#include <nori/math/vector.hpp>
 #include <nori/graphics/texture.hpp>
 
 namespace nori::graphics::detail
@@ -31,7 +31,7 @@ enum class end_op
 
 struct clear_value
 {
-    core::vec4 color;
+    math::vec4 color;
     float depth;
     std::uint8_t stencil;
 };

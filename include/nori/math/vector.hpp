@@ -1,6 +1,6 @@
 #pragma once
 
-namespace nori::core
+namespace nori::math
 {
 struct vec2
 {

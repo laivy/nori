@@ -76,8 +76,8 @@ struct draw_indexed_args
 struct text_draw_command
 {
     text::layout_handle layout;
-    core::vec2 position;
-    core::vec4 color;
+    math::vec2 position;
+    math::vec4 color;
     shader_handle vertex_shader;
     shader_handle pixel_shader;
     constants_command constants;

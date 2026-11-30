@@ -10,7 +10,7 @@
 #include <dwrite_3.h>
 #include <wrl/client.h>
 
-#include <nori/core/vector.hpp>
+#include <nori/math/vector.hpp>
 #include <nori/graphics/error_code.hpp>
 #include <nori/graphics/texture.hpp>
 
@@ -31,8 +31,8 @@ struct glyph_location
     std::int32_t top;
     std::uint32_t width;
     std::uint32_t height;
-    core::vec2 uv_min;
-    core::vec2 uv_max;
+    math::vec2 uv_min;
+    math::vec2 uv_max;
 };
 
 class glyph_atlas

@@ -19,13 +19,13 @@ class glyph_atlas;
 
 struct vertex
 {
-    core::vec2 position;
-    core::vec2 uv;
-    core::vec4 color;
-    core::vec4 outline_color;
+    math::vec2 position;
+    math::vec2 uv;
+    math::vec4 color;
+    math::vec4 outline_color;
     std::uint32_t mode;
     float cluster;
-    core::vec2 pivot;
+    math::vec2 pivot;
 };
 
 struct rect_batch

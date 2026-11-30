@@ -140,7 +140,7 @@ endif()
 # DirectX12
 target_link_libraries(nori_graphics
     PUBLIC
-        nori::core nori::resource
+        nori::core nori::math nori::resource
     PRIVATE
         "$<BUILD_LOCAL_INTERFACE:Microsoft::DirectX-Headers>"
         "$<BUILD_LOCAL_INTERFACE:Microsoft::DirectX-Guids>$<INSTALL_INTERFACE:nori::directx_guids>"

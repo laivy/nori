@@ -1,8 +1,8 @@
 #include <cmath>
 
-#include <nori/core/vector.hpp>
+#include <nori/math/vector.hpp>
 
-namespace nori::core
+namespace nori::math
 {
 float length(vec2 value) noexcept
 {

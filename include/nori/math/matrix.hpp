@@ -1,7 +1,7 @@
 #pragma once
-#include <nori/core/vector.hpp>
+#include <nori/math/vector.hpp>
 
-namespace nori::core
+namespace nori::math
 {
 struct mat4
 {

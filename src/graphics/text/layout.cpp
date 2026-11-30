@@ -15,8 +15,8 @@
 
 namespace
 {
-using nori::core::vec2;
-using nori::core::vec4;
+using nori::math::vec2;
+using nori::math::vec4;
 using nori::graphics::error_code;
 using nori::graphics::result;
 using nori::graphics::text::color_effect;

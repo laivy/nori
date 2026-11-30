@@ -36,6 +36,7 @@ target_link_libraries(nori_asset
         nori::core
         nori::resource
     PRIVATE
+        nori::math
         "$<BUILD_LOCAL_INTERFACE:nori::directxtex>$<INSTALL_INTERFACE:nori::asset_directxtex>"
         "$<BUILD_LOCAL_INTERFACE:nori::dxcompiler>$<INSTALL_INTERFACE:nori::asset_dxcompiler>"
 )

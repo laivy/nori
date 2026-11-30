@@ -1,9 +1,9 @@
 #pragma once
-#include <nori/core/matrix.hpp>
-#include <nori/core/quaternion.hpp>
-#include <nori/core/vector.hpp>
+#include <nori/math/matrix.hpp>
+#include <nori/math/quaternion.hpp>
+#include <nori/math/vector.hpp>
 
-namespace nori::core
+namespace nori::math
 {
 struct transform
 {

@@ -110,8 +110,8 @@ private:
     bool render_draw(command_draw_state& state, const draw_args& draw);
     bool render_draw_indexed(command_draw_state& state, const draw_indexed_args& draw);
 
-    bool render_line(const line_draw_desc& desc, core::vec2 viewport_size);
-    bool render_rectangles(std::span<const rect_draw_desc> rectangles, core::vec2 offset, core::vec4 tint);
+    bool render_line(const line_draw_desc& desc, math::vec2 viewport_size);
+    bool render_rectangles(std::span<const rect_draw_desc> rectangles, math::vec2 offset, math::vec4 tint);
     pipeline_handle shape_pipeline(shape_resources& resources, input_layout layout, std::span<const std::byte> vertex_shader, std::span<const std::byte> pixel_shader);
 
     bool render_text(const text_draw_command& desc, std::span<const std::byte> recorded_constants);
