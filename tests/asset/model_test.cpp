@@ -206,7 +206,7 @@ TEST_F(model_test, default_pose_and_matching_hierarchy)
     write_text(animation_path, source);
     const auto mismatch{nori::asset::cook_model(NORI_UFBX_SKIN_PATH, nori::asset::texture_compression_quality::quick, animations)};
     ASSERT_FALSE(mismatch);
-    EXPECT_EQ(mismatch.error(), nori::asset::error_code::invalid_format);
+    EXPECT_EQ(mismatch.error().code, nori::asset::error_code::invalid_format);
 
     source.replace(parent, std::string_view{"C: \"OO\",2426744500928,2426744498736"}.size(), old_parent);
     const auto bone_name{source.find("Model::Bone005")};
@@ -215,6 +215,6 @@ TEST_F(model_test, default_pose_and_matching_hierarchy)
     write_text(animation_path, source);
     const auto duplicate{nori::asset::cook_model(NORI_UFBX_SKIN_PATH, nori::asset::texture_compression_quality::quick, animations)};
     ASSERT_FALSE(duplicate);
-    EXPECT_EQ(duplicate.error(), nori::asset::error_code::invalid_format);
+    EXPECT_EQ(duplicate.error().code, nori::asset::error_code::invalid_format);
 }
 }
