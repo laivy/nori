@@ -27,6 +27,7 @@ function(nori_configure_target target)
     target_compile_options("${target}"
         PUBLIC
             $<$<CXX_COMPILER_ID:MSVC>:/utf-8>
+            $<$<CXX_COMPILER_ID:MSVC>:/Zc:cmath>
     )
 
     if(nori_target_NO_WARNINGS)
