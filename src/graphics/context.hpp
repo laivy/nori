@@ -28,22 +28,22 @@ class pipeline_manager;
 class sampler_manager;
 class swap_chain_manager;
 class texture_manager;
-} // namespace nori::graphics::resource
+}
 
 namespace nori::graphics::rendering
 {
 class renderer;
-} // namespace nori::graphics::rendering
+}
 
 namespace nori::graphics::text
 {
 class manager;
-} // namespace nori::graphics::text
+}
 
 namespace nori::graphics::transfer
 {
 class manager;
-} // namespace nori::graphics::transfer
+}
 
 namespace nori::graphics
 {
@@ -68,6 +68,7 @@ public:
     bool end_render_pass(render_pass_handle handle);
     bool begin_imgui_render_pass(imgui::context& ui, const render_pass_desc& desc);
     bool end_imgui_render_pass(imgui::context& ui);
+    void set_platform_window_renderer(bool (*render)()) noexcept;
     bool end_frame();
     bool present(swap_chain_handle handle);
 
@@ -147,7 +148,8 @@ private:
     std::unique_ptr<text::manager> texts_;
     std::unique_ptr<command_manager> commands_;
     std::unique_ptr<rendering::renderer> renderer_;
+    bool (*platform_window_renderer_)(){nullptr};
 };
 
 context* ctx() noexcept;
-} // namespace nori::graphics
+}

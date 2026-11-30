@@ -25,11 +25,8 @@ target_include_directories(nori_cli_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 nori_configure_target(nori_cli_core)
 target_link_libraries(nori_cli_core
     PUBLIC
-        nori::resource
-        nori::asset
+        nori::nori
         nlohmann_json::nlohmann_json
-    PRIVATE
-        nori::core
 )
 
 add_executable(nori_cli)
@@ -38,7 +35,7 @@ target_sources(nori_cli PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/main.cpp)
 nori_configure_target(nori_cli)
 target_link_libraries(nori_cli PRIVATE nori_cli_core)
 set_target_properties(nori_cli PROPERTIES OUTPUT_NAME nori)
-nori_copy_asset_dxcompiler(nori_cli)
+nori_copy_dxcompiler(nori_cli)
 
 if(NORI_INSTALL)
     if(NOT WIN32)

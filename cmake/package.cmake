@@ -2,10 +2,9 @@ include_guard(GLOBAL)
 
 include(CMakePackageConfigHelpers)
 
-list(TRANSFORM nori_enabled_modules PREPEND nori_ OUTPUT_VARIABLE nori_install_targets)
-list(APPEND nori_install_targets nori)
-if(nori_enable_imgui)
-    list(APPEND nori_install_targets nori_imgui nori_graphics_imgui)
+set(nori_install_targets nori)
+if(NORI_ENABLE_IMGUI)
+    list(APPEND nori_install_targets nori_imgui)
 endif()
 
 install(TARGETS ${nori_install_targets}

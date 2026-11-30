@@ -87,7 +87,7 @@ CLI는 JSON 구조와 필드 형식만 검증하고 resource의 경로·관계·
 `type`은 `binary`, `image`, `model`, `shader`를 지원합니다.
 
 - Windows와 Linux 모두 PNG, DDS, TGA 이미지 입력을 지원합니다. FBX의 외부·내장 텍스처에도 같은 형식이 적용됩니다.
-- Windows x64와 Linux x86-64에서 DXC v1.9.2609로 HLSL 셰이더를 DXIL로 컴파일합니다. Linux용 DXC는 glibc 2.38 이상과 시스템 `libz.so.1`이 필요합니다.
+- Windows x64와 Linux x86-64에서 DXC v1.9.2609로 HLSL 셰이더를 DXIL로 컴파일합니다. 셰이더 cooking 시에만 DXC를 동적으로 로드합니다. 기본 검색 경로에 없으면 `NORI_DXC_PATH` 환경 변수에 DXCompiler 파일의 절대 경로를 지정합니다. Linux용 DXC는 glibc 2.38 이상과 시스템 `libz.so.1`이 필요합니다.
 - `image.format`: `rgba8`, `bc5`, `bc7`, `bc7-srgb`, 기본값 `rgba8`
 - `image/model.quality`: `quick`, `normal`, 기본값 `quick`
 - `format`은 image에서만 사용

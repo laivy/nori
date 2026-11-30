@@ -7,11 +7,30 @@
 #include "context.hpp"
 #include "imgui_context.hpp"
 #include "resource/texture_manager.hpp"
+#include "rendering/renderer.hpp"
 
 namespace
 {
 std::unique_ptr<nori::graphics::imgui::context> instance;
-} // namespace
+}
+
+namespace nori::graphics
+{
+bool context::begin_imgui_render_pass(imgui::context& ui, const render_pass_desc& desc)
+{
+    const resource::render_target_info info{renderer_->make_render_target_info(desc)};
+    renderer_->begin_rendering(desc, info);
+    ui.begin_frame(info.size);
+    return true;
+}
+
+bool context::end_imgui_render_pass(imgui::context& ui)
+{
+    ui.end_frame(renderer_->command_list());
+    renderer_->end_rendering();
+    return true;
+}
+}
 
 namespace nori::graphics::imgui
 {
@@ -30,6 +49,7 @@ bool initialize(HWND hwnd)
         return false;
     }
     instance = std::move(created);
+    active->set_platform_window_renderer(render_platform_windows);
     return true;
 }
 
@@ -45,6 +65,7 @@ void shutdown() noexcept
         core::abort("imgui shutdown gpu synchronization failed");
     }
     commands->collect();
+    ctx()->set_platform_window_renderer(nullptr);
     instance.reset();
 }
 
@@ -72,4 +93,4 @@ bool render_platform_windows()
 {
     return instance && instance->render_platform_windows();
 }
-} // namespace nori::graphics::imgui
+}

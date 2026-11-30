@@ -45,6 +45,7 @@ struct animation_source
 
 result<resource::image> cook_image(const std::filesystem::path& source_path, resource::image_format format, texture_compression_quality quality = texture_compression_quality::quick);
 result<cooked_model> cook_model(const std::filesystem::path& source_path, texture_compression_quality quality = texture_compression_quality::quick, std::span<const animation_source> animations = {});
+// DXCompiler 호출 시 로드, NORI_DXC_PATH에 절대 경로 지정 가능
 result<resource::binary> cook_shader(const std::filesystem::path& source_path);
 result<resource::binary> cook_binary(const std::filesystem::path& source_path);
-} // namespace nori::asset
+}
