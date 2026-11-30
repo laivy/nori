@@ -34,6 +34,7 @@ target_sources(nori
             ${PROJECT_SOURCE_DIR}/include/nori/math/transform.hpp
             ${PROJECT_SOURCE_DIR}/include/nori/math/vector.hpp
     PRIVATE
+        math/matrix.cpp
         math/quaternion.cpp
         math/transform.cpp
         math/vector.cpp

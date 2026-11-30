@@ -48,12 +48,25 @@ Windows에서는 실행 파일 디렉터리 및 시스템 디렉터리에서 `dx
 `nori::math`의 수학 타입은 public 데이터 멤버를 가진 값 타입이며 수학 연산은 비멤버 함수로 제공한다. 산술·비교 연산자는 일반적인 C++ 관례를 따른다.
 
 - `nori::math::length(v)`, `nori::math::length_squared(v)`, `nori::math::normalize(v)`, `nori::math::dot(a, b)`, `nori::math::cross(a, b)`
+- 벡터의 곱셈·나눗셈은 성분별 연산이며 `distance`, `distance_squared`, `lerp`, `min`, `max`, `clamp`, `abs`는 `vec2`, `vec3`, `vec4`에 제공한다. `reflect`, `project`는 `vec2`, `vec3`에 제공한다.
+- `determinant(m)`, `inverse(m)`: 일반 4×4 행렬 연산. 역행렬은 가역 행렬을 입력받는다.
+- `translation_matrix`, `scale_matrix`, `look_at`, `look_to`: 변환·뷰 행렬 생성
+- `perspective_fov`, `perspective`, `perspective_off_center`, `orthographic`, `orthographic_off_center`: 투영 행렬 생성
+- `transform_point`, `transform_direction`, `project_point`, `transform_normal`: 위치, 방향, 원근 나눗셈, 법선 변환
+- `lerp(a, b, t)`: TRS의 위치·스케일 선형 보간 및 회전 SLERP (`t`는 [0, 1])
+- `to_transform(m)`: TRS 분해, 실패 시 `std::nullopt`
 - `quat{axis, radians}`, `quat{euler_angles}`, `quat{from, to}`: 회전 생성
 - `rotate(q, v)`, `inverse(q)`, `nlerp(a, b, t)`, `slerp(a, b, t)`: 쿼터니언 연산
 - `to_mat4(q)`, `to_quat(m)`, `to_euler(q)`, `to_mat4(pose)`: 표현 변환
 - `mat4::identity`, `quat::identity`, `transform::identity`: 단위값
 
 행렬은 row-major 및 row-vector 규칙을 유지한다. 쿼터니언은 x, y, z, w 순서이며 Hamilton product는 우측 회전을 먼저 적용한다. Euler 각도는 radian 단위의 고정축 X → Y → Z 회전이다. 회전 연산은 단위 쿼터니언을 입력받는다.
+
+뷰·투영 행렬은 left-handed, NDC 깊이 [0, 1] 규약을 사용한다. `near_z`는 깊이 0, `far_z`는 깊이 1로 매핑한다. 두 값을 반대로 전달하면 Reverse-Z를 구성할 수 있다. 폭·높이 또는 off-center 경계는 원근 투영의 경우 인자로 전달한 `near_z` 평면 기준이며, Reverse-Z에서도 동일하다.
+
+`transform_point`와 `transform_direction`은 affine 행렬 또는 TRS를 입력받으며 원근 나눗셈은 `project_point`에서만 수행한다. `transform_normal`은 가역 affine 행렬의 선형 성분에 역전치를 적용하며 결과를 정규화하지 않는다.
+
+`to_transform`은 유한한 affine 행렬만 지원하며 영 스케일, 전단 및 원근 성분을 거절한다. 정규화한 회전 기저의 직교성 및 재구성 성분별 오차 허용치는 1e-5이다. 음의 determinant는 X축 스케일에 부호를 배정하므로 원본 TRS가 유일하게 복원되는 것은 아니다.
 
 ## 요구 사항
 

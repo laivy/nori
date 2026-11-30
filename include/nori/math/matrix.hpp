@@ -99,4 +99,72 @@ inline constexpr mat4 mat4::identity{
         lhs.m41 * rhs.m14 + lhs.m42 * rhs.m24 + lhs.m43 * rhs.m34 + lhs.m44 * rhs.m44,
     };
 }
+
+[[nodiscard]] constexpr float determinant(const mat4& value) noexcept
+{
+    const auto minor = [](double a, double b, double c, double d, double e, double f, double g, double h, double i)
+    {
+        return a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g);
+    };
+    return static_cast<float>(value.m11 * minor(value.m22, value.m23, value.m24, value.m32, value.m33, value.m34, value.m42, value.m43, value.m44)
+        - value.m12 * minor(value.m21, value.m23, value.m24, value.m31, value.m33, value.m34, value.m41, value.m43, value.m44)
+        + value.m13 * minor(value.m21, value.m22, value.m24, value.m31, value.m32, value.m34, value.m41, value.m42, value.m44)
+        - value.m14 * minor(value.m21, value.m22, value.m23, value.m31, value.m32, value.m33, value.m41, value.m42, value.m43));
+}
+
+// 가역 행렬 입력, 역행렬의 각 성분은 float로 표현 가능한 범위
+[[nodiscard]] mat4 inverse(const mat4& value) noexcept;
+
+[[nodiscard]] constexpr mat4 translation_matrix(vec3 position) noexcept
+{
+    return {1.0f, 0.0f, 0.0f, 0.0f,
+            0.0f, 1.0f, 0.0f, 0.0f,
+            0.0f, 0.0f, 1.0f, 0.0f,
+            position.x, position.y, position.z, 1.0f};
+}
+
+[[nodiscard]] constexpr mat4 scale_matrix(vec3 scale) noexcept
+{
+    return {scale.x, 0.0f, 0.0f, 0.0f,
+            0.0f, scale.y, 0.0f, 0.0f,
+            0.0f, 0.0f, scale.z, 0.0f,
+            0.0f, 0.0f, 0.0f, 1.0f};
+}
+
+// Left-handed, 영 벡터가 아닌 비평행 시선 및 up 입력
+[[nodiscard]] mat4 look_at(vec3 eye, vec3 target, vec3 up) noexcept;
+[[nodiscard]] mat4 look_to(vec3 eye, vec3 direction, vec3 up) noexcept;
+
+// Left-handed, 깊이 [0, 1], near_z와 far_z는 서로 다른 유한한 값
+// 원근 투영은 양수 near_z/far_z, 0 < fov_y < pi, 양수 aspect_ratio 입력
+[[nodiscard]] mat4 perspective_fov(float fov_y, float aspect_ratio, float near_z, float far_z) noexcept;
+// 양수 width/height 입력, 원근 투영의 크기는 near_z 평면 기준
+[[nodiscard]] mat4 perspective(float width, float height, float near_z, float far_z) noexcept;
+[[nodiscard]] mat4 orthographic(float width, float height, float near_z, float far_z) noexcept;
+// left < right, bottom < top, 원근 투영의 경계는 near_z 평면 기준
+[[nodiscard]] mat4 perspective_off_center(float left, float right, float bottom, float top, float near_z, float far_z) noexcept;
+[[nodiscard]] mat4 orthographic_off_center(float left, float right, float bottom, float top, float near_z, float far_z) noexcept;
+
+// Affine 행렬 입력
+[[nodiscard]] constexpr vec3 transform_point(vec3 value, const mat4& matrix) noexcept
+{
+    const vec4 result{vec4{value.x, value.y, value.z, 1.0f} * matrix};
+    return {result.x, result.y, result.z};
+}
+
+[[nodiscard]] constexpr vec3 transform_direction(vec3 value, const mat4& matrix) noexcept
+{
+    const vec4 result{vec4{value.x, value.y, value.z, 0.0f} * matrix};
+    return {result.x, result.y, result.z};
+}
+
+// 동차 좌표 변환 결과의 w가 0이 아닌 입력
+[[nodiscard]] constexpr vec3 project_point(vec3 value, const mat4& matrix) noexcept
+{
+    const vec4 result{vec4{value.x, value.y, value.z, 1.0f} * matrix};
+    return vec3{result.x, result.y, result.z} / result.w;
+}
+
+// 가역 affine 행렬의 역전치 선형 변환, 정규화하지 않음
+[[nodiscard]] vec3 transform_normal(vec3 value, const mat4& matrix) noexcept;
 }

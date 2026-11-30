@@ -36,4 +36,19 @@ vec4 normalize(vec4 value) noexcept
     const float len{length(value)};
     return len == 0.0f ? vec4{} : value / len;
 }
+
+float distance(vec2 lhs, vec2 rhs) noexcept
+{
+    return length(lhs - rhs);
+}
+
+float distance(vec3 lhs, vec3 rhs) noexcept
+{
+    return length(lhs - rhs);
+}
+
+float distance(vec4 lhs, vec4 rhs) noexcept
+{
+    return length(lhs - rhs);
+}
 }
