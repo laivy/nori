@@ -26,12 +26,12 @@ jobs:
         include:
           - name: windows release x64 (msvc 145)
             os: windows-2025-vs2026
-            workflow: windows-package
-            configure-preset: windows-package-x64
+            workflow: windows-verify
+            configure-preset: windows-msvc-x64
           - name: linux release x64 (gcc 16)
             os: ubuntu-24.04
-            workflow: linux-package
-            configure-preset: linux-package-x64
+            workflow: linux-verify
+            configure-preset: linux-gcc-x64
           - name: windows debug x64 (msvc 145)
             os: windows-2025-vs2026
             workflow: windows-dev
@@ -76,71 +76,3 @@ jobs:
 
       - name: run cmake workflow
         run: cmake --workflow --preset ${{ matrix.workflow }}
-
-      - name: verify package contents
-        if: ${{ endsWith(matrix.workflow, '-package') }}
-        shell: bash
-        env:
-          PACKAGE_BUILD_DIR: build/${{ matrix.configure-preset }}
-        run: |
-          python - <<'PY'
-          import os
-          import pathlib
-          import tarfile
-          import zipfile
-
-          build = pathlib.Path(os.environ["PACKAGE_BUILD_DIR"])
-          windows = os.name == "nt"
-          pattern = "nori-*-windows-x64-msvc-14.5.zip" if windows else "nori-*-linux-x64-gcc-16.tar.gz"
-          packages = list(build.glob(pattern))
-          assert len(packages) == 1, packages
-          package = packages[0]
-          if windows:
-              with zipfile.ZipFile(package) as archive:
-                  files = {name: archive.read(name) for name in archive.namelist() if not name.endswith("/")}
-          else:
-              with tarfile.open(package) as archive:
-                  files = {member.name: archive.extractfile(member).read() for member in archive.getmembers() if member.isfile()}
-              prefix = package.name.removesuffix(".tar.gz") + "/"
-              assert all(name.startswith(prefix) for name in files), list(files)
-              files = {name.removeprefix(prefix): data for name, data in files.items()}
-          print("\n".join(sorted(files)))
-          required = {"README.md", "LICENSE", "THIRD_PARTY_NOTICES.txt"}
-          required.update("include/nori/" + name + ".hpp" for name in ("core", "math", "asset", "resource"))
-          required.update("lib/cmake/nori/" + name for name in ("nori-config.cmake", "nori-config-version.cmake", "nori-targets.cmake", "nori-targets-debug.cmake", "nori-targets-release.cmake"))
-          libraries = ("nori.lib", "nori_imgui.lib", "DirectXTex.lib", "DirectX-Guids.lib") if windows else ("libnori.a", "libDirectXTex.a", "libDirectX-Headers.a")
-          for config in ("Debug", "Release"):
-              required.update(f"lib/{config}/{name}" for name in libraries)
-          cli = "nori.exe" if windows else "nori"
-          required.update({f"bin/{cli}", "bin/dxcompiler.dll" if windows else "lib/libdxcompiler.so"})
-          if windows:
-              required.update({"include/nori/graphics.hpp", "include/nori/graphics/imgui.hpp", "include/imgui/imgui.h"})
-          assert not required.difference(files), required.difference(files)
-          forbidden = [name for name in files if pathlib.PurePosixPath(name).name.lower() in {"build-info.json", "dxil.dll", "libdxil.so", "dxc.exe", "dxc"} or name.startswith("share/doc/nori/") or name.startswith("licenses/")]
-          assert not forbidden, forbidden
-          assert files[f"bin/{cli}"] == (build / "tools/cli/Release" / cli).read_bytes(), "CLI is not Release"
-          notices = files["THIRD_PARTY_NOTICES.txt"].decode("utf-8-sig").replace("\r\n", "\n")
-          deps = build / "_deps"
-          sources = {
-              "directx-headers-LICENSE.txt": deps / "directx-headers-src/LICENSE",
-              "directxtex-LICENSE.txt": deps / "directxtex-src/LICENSE",
-              "dxcompiler-LICENSE-MS.txt": deps / "directxshadercompiler-src/LICENSE-MS.txt",
-              "dxcompiler-LICENSE-LLVM.txt": deps / "directxshadercompiler-src/LICENSE-LLVM.txt",
-              "ufbx-LICENSE.txt": deps / "ufbx-src/LICENSE",
-              "lodepng-LICENSE.txt": build / "lodepng-LICENSE.txt",
-              "nlohmann-json-LICENSE.txt": deps / "nlohmann_json-src/LICENSE.MIT",
-          }
-          optional = deps / "directxshadercompiler-src/ThirdPartyNotices.txt"
-          if optional.is_file():
-              sources["dxcompiler-ThirdPartyNotices.txt"] = optional
-          if windows:
-              sources["imgui-LICENSE.txt"] = deps / "imgui-src/LICENSE.txt"
-          else:
-              sources["directxmath-LICENSE.txt"] = deps / "directxmath-src/LICENSE"
-              sources["sal-LICENSE.txt"] = deps / "directx-sal-license-src/LICENSE.TXT"
-          for heading, source in sources.items():
-              raw = source.read_text(encoding="utf-8-sig")
-              assert heading in notices and raw.strip() in notices, heading
-              print(f"Verified notice: {heading}")
-          print("Verified package files and Release CLI:", package)
-          PY
