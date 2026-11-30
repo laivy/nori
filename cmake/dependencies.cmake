@@ -1,19 +1,24 @@
 include_guard(GLOBAL)
 
-if(nori_build_core)
-    find_package(Threads REQUIRED)
-endif()
+find_package(Threads REQUIRED)
 
 include(FetchContent)
 
-function(nori_register_package_license source_file installed_name)
+if(NORI_INSTALL)
+    file(WRITE "${PROJECT_BINARY_DIR}/THIRD_PARTY_NOTICES.txt" "Third-party licenses and notices\n")
+endif()
+
+function(nori_register_package_license source_file notice_name)
     if(NOT EXISTS "${source_file}")
         message(FATAL_ERROR "Required package license file was not found: ${source_file}")
     endif()
 
-    install(FILES "${source_file}"
-        DESTINATION "${CMAKE_INSTALL_DOCDIR}/licenses"
-        RENAME "${installed_name}"
+    file(READ "${source_file}" notice)
+    file(APPEND "${PROJECT_BINARY_DIR}/THIRD_PARTY_NOTICES.txt"
+        "\n================================================================\n"
+        "${notice_name}\n"
+        "================================================================\n\n"
+        "${notice}\n"
     )
 endfunction()
 
@@ -126,117 +131,107 @@ FetchContent_Declare(
     SYSTEM
 )
 
-if(nori_build_graphics OR (nori_build_asset AND NOT WIN32))
+block(SCOPE_FOR POLICIES VARIABLES)
+    set(CMAKE_POLICY_DEFAULT_CMP0077 NEW)
+    set(DXHEADERS_BUILD_GOOGLE_TEST OFF)
+    set(DXHEADERS_BUILD_TEST OFF)
+    set(DXHEADERS_INSTALL OFF)
+    FetchContent_MakeAvailable(DirectX-Headers)
+endblock()
+if(NORI_INSTALL)
+    FetchContent_GetProperties(DirectX-Headers)
+    nori_register_package_license(
+        "${directx-headers_SOURCE_DIR}/LICENSE"
+        directx-headers-LICENSE.txt
+    )
+endif()
+
+FetchContent_MakeAvailable(DirectXShaderCompiler)
+set(nori_dxc_runtime_dir "${PROJECT_BINARY_DIR}/dxc-runtime")
+if(WIN32)
+    set(nori_dxc_include_dir "${directxshadercompiler_SOURCE_DIR}/inc")
+    set(nori_dxc_library "${nori_dxc_runtime_dir}/dxcompiler.dll")
+    configure_file("${directxshadercompiler_SOURCE_DIR}/bin/x64/dxcompiler.dll" "${nori_dxc_library}" COPYONLY)
+    configure_file("${directxshadercompiler_SOURCE_DIR}/bin/x64/dxc.exe" "${nori_dxc_runtime_dir}/dxc.exe" COPYONLY)
+    add_executable(nori_dxc IMPORTED)
+    set_target_properties(nori_dxc PROPERTIES IMPORTED_LOCATION "${nori_dxc_runtime_dir}/dxc.exe")
+else()
+    set(nori_dxc_include_dir "${directxshadercompiler_SOURCE_DIR}/include/dxc")
+    set(nori_dxc_library "${nori_dxc_runtime_dir}/libdxcompiler.so")
+    configure_file("${directxshadercompiler_SOURCE_DIR}/lib/libdxcompiler.so" "${nori_dxc_library}" COPYONLY)
+endif()
+
+if(NORI_INSTALL)
+    nori_register_package_license("${directxshadercompiler_SOURCE_DIR}/LICENSE-MS.txt" dxcompiler-LICENSE-MS.txt)
+    nori_register_package_license("${directxshadercompiler_SOURCE_DIR}/LICENSE-LLVM.txt" dxcompiler-LICENSE-LLVM.txt)
+    if(EXISTS "${directxshadercompiler_SOURCE_DIR}/ThirdPartyNotices.txt")
+        nori_register_package_license("${directxshadercompiler_SOURCE_DIR}/ThirdPartyNotices.txt" dxcompiler-ThirdPartyNotices.txt)
+    endif()
+endif()
+
+if(NOT WIN32)
     block(SCOPE_FOR POLICIES VARIABLES)
         set(CMAKE_POLICY_DEFAULT_CMP0077 NEW)
-        set(DXHEADERS_BUILD_GOOGLE_TEST OFF)
-        set(DXHEADERS_BUILD_TEST OFF)
-        set(DXHEADERS_INSTALL OFF)
-        FetchContent_MakeAvailable(DirectX-Headers)
-    endblock()
-    if(NORI_INSTALL)
-        FetchContent_GetProperties(DirectX-Headers)
-        nori_register_package_license(
-            "${directx-headers_SOURCE_DIR}/LICENSE"
-            directx-headers-LICENSE.txt
-        )
-    endif()
-endif()
-
-if(nori_build_asset OR nori_build_graphics)
-    FetchContent_MakeAvailable(DirectXShaderCompiler)
-    if(nori_build_graphics)
-        add_executable(nori_dxc IMPORTED)
-        set_target_properties(nori_dxc PROPERTIES IMPORTED_LOCATION "${directxshadercompiler_SOURCE_DIR}/bin/x64/dxc.exe")
-    endif()
-endif()
-
-if(nori_build_asset)
-    add_library(nori_dxcompiler SHARED IMPORTED)
-    add_library(nori::dxcompiler ALIAS nori_dxcompiler)
-    if(WIN32)
-        set_target_properties(nori_dxcompiler PROPERTIES
-            IMPORTED_IMPLIB "${directxshadercompiler_SOURCE_DIR}/lib/x64/dxcompiler.lib"
-            IMPORTED_LOCATION "${directxshadercompiler_SOURCE_DIR}/bin/x64/dxcompiler.dll"
-        )
-        target_include_directories(nori_dxcompiler INTERFACE "${directxshadercompiler_SOURCE_DIR}/inc")
-    else()
-        set_target_properties(nori_dxcompiler PROPERTIES
-            IMPORTED_LOCATION "${directxshadercompiler_SOURCE_DIR}/lib/libdxcompiler.so"
-        )
-        target_include_directories(nori_dxcompiler INTERFACE "${directxshadercompiler_SOURCE_DIR}/include/dxc")
-    endif()
-
-    if(NORI_INSTALL)
-        nori_register_package_license("${directxshadercompiler_SOURCE_DIR}/LICENSE-MS.txt" dxcompiler-LICENSE-MS.txt)
-        nori_register_package_license("${directxshadercompiler_SOURCE_DIR}/LICENSE-LLVM.txt" dxcompiler-LICENSE-LLVM.txt)
-    endif()
-endif()
-
-if(nori_build_asset)
-    if(NOT WIN32)
-        block(SCOPE_FOR POLICIES VARIABLES)
-            set(CMAKE_POLICY_DEFAULT_CMP0077 NEW)
-            set(BUILD_TESTING OFF)
-            set(CMAKE_SKIP_INSTALL_RULES ON)
-            FetchContent_MakeAvailable(DirectXMath)
-        endblock()
-        FetchContent_MakeAvailable(DirectX-SAL)
-        add_library(Microsoft::DirectXMath ALIAS DirectXMath)
-        target_include_directories(DirectXMath SYSTEM INTERFACE "$<BUILD_INTERFACE:${directx-sal_SOURCE_DIR}>")
-        if(NORI_INSTALL)
-            FetchContent_GetProperties(DirectXMath)
-            FetchContent_MakeAvailable(DirectX-SAL-License)
-            nori_register_package_license("${directxmath_SOURCE_DIR}/LICENSE" directxmath-LICENSE.txt)
-            nori_register_package_license("${directx-sal-license_SOURCE_DIR}/LICENSE.TXT" sal-LICENSE.txt)
-        endif()
-    endif()
-
-    block(SCOPE_FOR POLICIES VARIABLES)
-        set(CMAKE_POLICY_DEFAULT_CMP0077 NEW)
-        set(BUILD_SHARED_LIBS OFF)
-        set(BUILD_TOOLS OFF)
-        set(BUILD_SAMPLE OFF)
-        set(BUILD_DX11 OFF)
-        set(BUILD_DX12 OFF)
-        set(BC_USE_OPENMP OFF)
-        set(ENABLE_OPENEXR_SUPPORT OFF)
-        set(ENABLE_LIBJPEG_SUPPORT OFF)
-        set(ENABLE_LIBPNG_SUPPORT OFF)
+        set(BUILD_TESTING OFF)
         set(CMAKE_SKIP_INSTALL_RULES ON)
-        FetchContent_MakeAvailable(DirectXTex)
+        FetchContent_MakeAvailable(DirectXMath)
     endblock()
-    add_library(nori::directxtex ALIAS DirectXTex)
-    set_target_properties(DirectXTex PROPERTIES COMPILE_WARNING_AS_ERROR OFF)
-
-    FetchContent_MakeAvailable(lodepng ufbx)
+    FetchContent_MakeAvailable(DirectX-SAL)
+    add_library(Microsoft::DirectXMath ALIAS DirectXMath)
+    target_include_directories(DirectXMath SYSTEM INTERFACE "$<BUILD_INTERFACE:${directx-sal_SOURCE_DIR}>")
     if(NORI_INSTALL)
-        FetchContent_GetProperties(DirectXTex)
-        nori_register_package_license("${directxtex_SOURCE_DIR}/LICENSE" directxtex-LICENSE.txt)
-        nori_register_package_license("${ufbx_SOURCE_DIR}/LICENSE" ufbx-LICENSE.txt)
-
-        file(READ "${lodepng_SOURCE_DIR}/lodepng.h" nori_lodepng_header LIMIT 4096)
-        string(REGEX MATCH "^/\\*[^*]*\\*/" nori_lodepng_license "${nori_lodepng_header}")
-        if(NOT nori_lodepng_license)
-            message(FATAL_ERROR "LodePNG license notice was not found.")
-        endif()
-        file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/lodepng-LICENSE.txt" "${nori_lodepng_license}\n")
-        nori_register_package_license("${CMAKE_CURRENT_BINARY_DIR}/lodepng-LICENSE.txt" lodepng-LICENSE.txt)
+        FetchContent_GetProperties(DirectXMath)
+        FetchContent_MakeAvailable(DirectX-SAL-License)
+        nori_register_package_license("${directxmath_SOURCE_DIR}/LICENSE" directxmath-LICENSE.txt)
+        nori_register_package_license("${directx-sal-license_SOURCE_DIR}/LICENSE.TXT" sal-LICENSE.txt)
     endif()
 endif()
 
-function(nori_copy_asset_dxcompiler target)
-    if(WIN32 AND TARGET nori_dxcompiler)
-        add_custom_command(TARGET ${target} POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different
-                $<TARGET_FILE:nori_dxcompiler>
-                $<TARGET_FILE_DIR:${target}>
-            VERBATIM
-        )
+block(SCOPE_FOR POLICIES VARIABLES)
+    set(CMAKE_POLICY_DEFAULT_CMP0077 NEW)
+    set(BUILD_SHARED_LIBS OFF)
+    set(BUILD_TOOLS OFF)
+    set(BUILD_SAMPLE OFF)
+    set(BUILD_DX11 OFF)
+    set(BUILD_DX12 OFF)
+    set(BC_USE_OPENMP OFF)
+    set(ENABLE_OPENEXR_SUPPORT OFF)
+    set(ENABLE_LIBJPEG_SUPPORT OFF)
+    set(ENABLE_LIBPNG_SUPPORT OFF)
+    set(CMAKE_SKIP_INSTALL_RULES ON)
+    FetchContent_MakeAvailable(DirectXTex)
+endblock()
+add_library(nori::directxtex ALIAS DirectXTex)
+set_target_properties(DirectXTex PROPERTIES COMPILE_WARNING_AS_ERROR OFF)
+
+FetchContent_MakeAvailable(lodepng ufbx)
+if(NORI_INSTALL)
+    FetchContent_GetProperties(DirectXTex)
+    nori_register_package_license("${directxtex_SOURCE_DIR}/LICENSE" directxtex-LICENSE.txt)
+    nori_register_package_license("${ufbx_SOURCE_DIR}/LICENSE" ufbx-LICENSE.txt)
+
+    file(READ "${lodepng_SOURCE_DIR}/lodepng.h" nori_lodepng_header LIMIT 4096)
+    string(REGEX MATCH "^/\\*[^*]*\\*/" nori_lodepng_license "${nori_lodepng_header}")
+    if(NOT nori_lodepng_license)
+        message(FATAL_ERROR "LodePNG license notice was not found.")
+    endif()
+    file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/lodepng-LICENSE.txt" "${nori_lodepng_license}\n")
+    nori_register_package_license("${CMAKE_CURRENT_BINARY_DIR}/lodepng-LICENSE.txt" lodepng-LICENSE.txt)
+endif()
+
+function(nori_copy_dxcompiler target)
+    add_custom_command(TARGET ${target} POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${nori_dxc_library}"
+            $<TARGET_FILE_DIR:${target}>
+        VERBATIM
+    )
+    if(NOT WIN32)
+        set_property(TARGET ${target} APPEND PROPERTY BUILD_RPATH "$ORIGIN")
     endif()
 endfunction()
 
-if(nori_enable_imgui)
+if(NORI_ENABLE_IMGUI)
     FetchContent_MakeAvailable(imgui)
     if(NORI_INSTALL)
         nori_register_package_license(

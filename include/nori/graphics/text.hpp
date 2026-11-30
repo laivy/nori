@@ -7,7 +7,7 @@
 #include <variant>
 
 #include <nori/core/handle.hpp>
-#include <nori/core/vector.hpp>
+#include <nori/math/vector.hpp>
 #include <nori/graphics/pipeline.hpp>
 #include <nori/graphics/texture.hpp>
 
@@ -44,7 +44,7 @@ struct font_desc
 struct outline_desc
 {
     float thickness;
-    core::vec4 color;
+    math::vec4 color;
 };
 
 struct style
@@ -55,7 +55,7 @@ struct style
     std::optional<bool> italic;
     std::optional<bool> underline;
     std::optional<bool> strikethrough;
-    std::optional<core::vec4> color;
+    std::optional<math::vec4> color;
     std::optional<outline_desc> outline;
 };
 
@@ -68,7 +68,7 @@ struct span
 struct inline_image
 {
     texture_handle texture;
-    core::vec2 size;
+    math::vec2 size;
 };
 
 using item = std::variant<span, inline_image>;
@@ -97,7 +97,7 @@ struct layout_desc
     bool italic;
     bool underline;
     bool strikethrough;
-    core::vec4 color;
+    math::vec4 color;
     std::optional<outline_desc> outline;
 
     std::optional<float> max_width;
@@ -124,8 +124,8 @@ struct effect
 struct draw_desc
 {
     layout_handle layout;
-    core::vec2 position;
-    core::vec4 color;
+    math::vec2 position;
+    math::vec4 color;
     std::optional<effect> glyph_effect;
 };
 } // namespace nori::graphics::text

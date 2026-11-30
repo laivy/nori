@@ -24,7 +24,7 @@ namespace
 {
 constexpr std::uint32_t missing_index{std::numeric_limits<std::uint32_t>::max()};
 constexpr std::uint32_t format_version{1};
-constexpr std::size_t transform_size{10 * sizeof(float)}; // struct nori::resource::model::transform
+constexpr std::size_t transform_size{10 * sizeof(float)}; // 위치 3개·회전 4개·스케일 3개의 실수 성분
 
 class model_reader
 {
@@ -128,19 +128,24 @@ std::optional<std::uint32_t> read_optional_index(model_reader& reader)
     return index;
 }
 
-nori::core::vec3 read_vec3(model_reader& reader)
+nori::math::vec3 read_vec3(model_reader& reader)
 {
     return {reader.read<float>(), reader.read<float>(), reader.read<float>()};
 }
 
-nori::core::vec4 read_vec4(model_reader& reader)
+nori::math::vec4 read_vec4(model_reader& reader)
+{
+    return {reader.read<float>(), reader.read<float>(), reader.read<float>(), reader.read<float>()};
+}
+
+nori::math::quat read_quat(model_reader& reader)
 {
     return {reader.read<float>(), reader.read<float>(), reader.read<float>(), reader.read<float>()};
 }
 
 model::transform read_transform(model_reader& reader)
 {
-    return {read_vec3(reader), read_vec4(reader), read_vec3(reader)};
+    return {read_vec3(reader), read_quat(reader), read_vec3(reader)};
 }
 
 model::node read_node(model_reader& reader)
@@ -332,7 +337,7 @@ result<void> read_children(nori::resource::handle parent, std::string_view categ
     }
     return {};
 }
-} // namespace
+}
 
 result<model> read_model(handle target)
 {
@@ -394,4 +399,4 @@ result<model> read_model(handle target)
     }
     return value;
 }
-} // namespace nori::resource
+}

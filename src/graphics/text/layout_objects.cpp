@@ -2,7 +2,7 @@
 
 namespace nori::graphics::text
 {
-color_effect::color_effect(core::vec4 tint, std::optional<outline_desc> stroke) :
+color_effect::color_effect(math::vec4 tint, std::optional<outline_desc> stroke) :
     color{tint},
     outline{stroke}
 {

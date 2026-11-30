@@ -258,4 +258,74 @@ TEST_F(frame_upload_buffer_test, odd_sized_constants_preserve_adjacent_vertex_an
     }
     destroy(*request);
 }
-} // namespace
+
+TEST_F(frame_upload_buffer_test, frame_uploads_preserve_pixels_across_frames)
+{
+    constexpr std::array<std::uint16_t, 6> indices{0, 1, 2, 2, 1, 3};
+    constexpr std::array<float, 8> red_constants{4, 4, 0, 0, 1, 0, 0, 1};
+    constexpr std::array<float, 8> green_constants{4, 4, 0, 0, 0, 1, 0, 1};
+    ASSERT_TRUE(begin_frame());
+    constexpr auto left{quad(0, 2)};
+    const auto first_vertices{create_frame_upload_buffer(buffer_usage::vertex, std::as_bytes(std::span{left}))};
+    const auto first_indices{create_frame_upload_buffer(buffer_usage::index, std::as_bytes(std::span{indices}))};
+    const auto first_constant_buffer{create_frame_upload_buffer(buffer_usage::constant, std::as_bytes(std::span{red_constants}))};
+    ASSERT_TRUE(first_vertices && first_indices && first_constant_buffer);
+    const auto first_pass{begin_render_pass(pass())};
+    const auto first_encoder{begin_encode(first_pass)};
+    draw(*first_encoder, *first_vertices, *first_indices, *first_constant_buffer);
+    end_encode(first_encoder);
+    ASSERT_TRUE(end_render_pass(first_pass));
+    const auto first_readback{readback(target_, {0, 0, 4, 4}).transform([](auto&& owner)
+    {
+        return owner.release();
+    })};
+    ASSERT_TRUE(first_readback);
+    ASSERT_TRUE(end_frame());
+
+    constexpr auto full{quad(0, 4)};
+    std::array<readback_handle, 3> following_readbacks{};
+    for (auto& following_readback : following_readbacks)
+    {
+        ASSERT_TRUE(begin_frame());
+        const auto vertices{create_frame_upload_buffer(buffer_usage::vertex, std::as_bytes(std::span{full}))};
+        const auto index_buffer{create_frame_upload_buffer(buffer_usage::index, std::as_bytes(std::span{indices}))};
+        const auto constant_buffer{create_frame_upload_buffer(buffer_usage::constant, std::as_bytes(std::span{green_constants}))};
+        ASSERT_TRUE(vertices && index_buffer && constant_buffer);
+        const auto following_pass{begin_render_pass(pass())};
+        const auto following_encoder{begin_encode(following_pass)};
+        draw(*following_encoder, *vertices, *index_buffer, *constant_buffer);
+        end_encode(following_encoder);
+        ASSERT_TRUE(end_render_pass(following_pass));
+        const auto request{readback(target_, {0, 0, 4, 4}).transform([](auto&& owner)
+        {
+            return owner.release();
+        })};
+        ASSERT_TRUE(request);
+        following_readback = *request;
+        ASSERT_TRUE(end_frame());
+    }
+
+    ASSERT_TRUE(begin_frame());
+    const auto reused_vertices{create_frame_upload_buffer(buffer_usage::vertex, std::as_bytes(std::span{full}))};
+    const auto reused_indices{create_frame_upload_buffer(buffer_usage::index, std::as_bytes(std::span{indices}))};
+    const auto reused_constant_buffer{create_frame_upload_buffer(buffer_usage::constant, std::as_bytes(std::span{red_constants}))};
+    ASSERT_TRUE(reused_vertices && reused_indices && reused_constant_buffer);
+    const auto reused_pass{begin_render_pass(pass())};
+    const auto reused_encoder{begin_encode(reused_pass)};
+    draw(*reused_encoder, *reused_vertices, *reused_indices, *reused_constant_buffer);
+    end_encode(reused_encoder);
+    ASSERT_TRUE(end_render_pass(reused_pass));
+    const auto reused_readback{readback(target_, {0, 0, 4, 4}).transform([](auto&& owner)
+    {
+        return owner.release();
+    })};
+    ASSERT_TRUE(reused_readback);
+    ASSERT_TRUE(end_frame());
+    expect_readback(*first_readback, 0xFF0000FFu, 0u);
+    for (const auto following_readback : following_readbacks)
+    {
+        expect_readback(following_readback, 0xFF00FF00u, 0xFF00FF00u);
+    }
+    expect_readback(*reused_readback, 0xFF0000FFu, 0xFF0000FFu);
+}
+}

@@ -691,7 +691,7 @@ TEST_F(initialized_graphics_test, clear_color_belongs_to_each_pass)
         return owner.release();
     })};
     ASSERT_TRUE(color);
-    const std::array clear_colors{core::vec4{1, 0, 0, 1}, core::vec4{0, 1, 0, 1}};
+    const std::array clear_colors{math::vec4{1, 0, 0, 1}, math::vec4{0, 1, 0, 1}};
     for (std::size_t index{0}; index < clear_colors.size(); ++index)
     {
         ASSERT_TRUE(begin_frame());

@@ -245,7 +245,7 @@ TEST_F(text_test, small_outlined_text_keeps_both_masks_aligned_under_vertex_effe
     const auto font{text::create_font({bytes, 0})};
     ASSERT_TRUE(font);
     const auto vertex{create_shader(std::as_bytes(std::span{text_translate_vs}))};
-    const core::vec4 translation{12.0f, 4.0f, 0.0f, 0.0f};
+    const math::vec4 translation{12.0f, 4.0f, 0.0f, 0.0f};
     for (const float size : {9.0f, 12.0f, 18.0f})
     {
         const auto layout{text::create_layout({.font = font->get(), .font_size = size, .color = {1.0f, 1.0f, 1.0f, 1.0f}, .outline = text::outline_desc{0.75f, {1.0f, 0.0f, 0.0f, 1.0f}}}, "Oo")};
@@ -353,7 +353,7 @@ TEST_F(text_test, effects_use_layout_at_replay_and_allow_shader_release_afterwar
     }, text::effect{{}, shader, {}})};
     EXPECT_EQ(actual, expected);
     const auto replacement{create_shader(std::as_bytes(std::span{text_effect_ps})).release()};
-    const core::vec4 parameters{1.0f, 0.0f, 0.0f, 1.0f};
+    const math::vec4 parameters{1.0f, 0.0f, 0.0f, 1.0f};
     const auto replaced{draw_layout(*layout, {1.0f, 1.0f, 1.0f, 1.0f}, {}, {}, text::effect{{}, replacement, std::as_bytes(std::span{&parameters, 1})})};
     ASSERT_EQ(replaced.size(), expected.size());
     for (std::size_t i{}; i < expected.size(); i += 4)
@@ -384,9 +384,9 @@ TEST_F(text_test, effects_preserve_image_decoration_and_overlapping_batch_order)
     const std::array<std::uint32_t, 1> source{0xFF0000FFu};
     ASSERT_TRUE(update(*image, {0, 0, 1, 1, 0}, {std::as_bytes(std::span{source}), 4}));
     const std::array<text::item, 3> items{
-        text::span{"A", {.underline = true, .strikethrough = true, .color = core::vec4{0.0f, 0.0f, 1.0f, 1.0f}}},
+        text::span{"A", {.underline = true, .strikethrough = true, .color = math::vec4{0.0f, 0.0f, 1.0f, 1.0f}}},
         text::inline_image{*image, {16.0f, 40.0f}},
-        text::span{"B", {.color = core::vec4{0.0f, 0.0f, 1.0f, 1.0f}}}
+        text::span{"B", {.color = math::vec4{0.0f, 0.0f, 1.0f, 1.0f}}}
     };
     const auto layout{text::create_layout({.font = *font, .font_size = 40.0f, .color = {1.0f, 1.0f, 1.0f, 1.0f}}, items).transform([](auto&& owner)
     {
@@ -395,7 +395,7 @@ TEST_F(text_test, effects_preserve_image_decoration_and_overlapping_batch_order)
     ASSERT_TRUE(layout);
     const auto baseline{draw_layout(*layout)};
     const auto shader{create_shader(std::as_bytes(std::span{text_effect_ps})).release()};
-    const core::vec4 parameters{0.0f, 1.0f, 0.0f, 1.0f};
+    const math::vec4 parameters{0.0f, 1.0f, 0.0f, 1.0f};
     const auto pixels{draw_layout(*layout, {1.0f, 1.0f, 1.0f, 1.0f}, {}, {}, text::effect{{}, shader, std::as_bytes(std::span{&parameters, 1})})};
     ASSERT_EQ(pixels.size(), baseline.size());
     for (const std::size_t x : {34u, 42u})
@@ -480,14 +480,14 @@ TEST_F(text_test, effect_color_preserves_tint_alpha_and_recorded_constants)
         return owner.release();
     })};
     ASSERT_TRUE(font);
-    const std::array<text::item, 1> items{text::span{"A", {.color = core::vec4{0.0f, 1.0f, 0.0f, 0.5f}}}};
+    const std::array<text::item, 1> items{text::span{"A", {.color = math::vec4{0.0f, 1.0f, 0.0f, 0.5f}}}};
     const auto layout{text::create_layout({.font = *font, .font_size = 40.0f, .color = {1.0f, 1.0f, 1.0f, 1.0f}}, items).transform([](auto&& owner)
     {
         return owner.release();
     })};
     ASSERT_TRUE(layout);
     const auto shader{create_shader(std::as_bytes(std::span{text_effect_ps})).release()};
-    core::vec4 parameters{1.0f, 0.0f, 0.0f, 1.0f};
+    math::vec4 parameters{1.0f, 0.0f, 0.0f, 1.0f};
     const auto pixels{draw_layout(*layout, {0.5f, 0.25f, 1.0f, 0.5f}, [&parameters]()
     {
         parameters = {0.0f, 1.0f, 0.0f, 0.0f};
@@ -548,7 +548,7 @@ TEST_F(text_test, spans_inherit_or_override_layout_color_and_multiply_draw_tint)
     ASSERT_TRUE(font);
     const std::array<text::item, 2> items{
         text::span{"A", {}},
-        text::span{"B", {.color = core::vec4{0.0f, 1.0f, 0.0f, 1.0f}}}
+        text::span{"B", {.color = math::vec4{0.0f, 1.0f, 0.0f, 1.0f}}}
     };
     const auto layout{text::create_layout({.font = *font, .font_size = 32.0f, .color = {1.0f, 0.0f, 0.0f, 1.0f}}, items).transform([](auto&& owner)
     {
@@ -621,7 +621,7 @@ TEST_F(text_test, decorations_preserve_span_and_draw_alpha)
         return owner.release();
     })};
     ASSERT_TRUE(font);
-    const std::array<text::item, 1> items{text::span{" A", {.underline = true, .strikethrough = true, .color = core::vec4{0.0f, 1.0f, 0.0f, 0.5f}}}};
+    const std::array<text::item, 1> items{text::span{" A", {.underline = true, .strikethrough = true, .color = math::vec4{0.0f, 1.0f, 0.0f, 0.5f}}}};
     const auto layout{text::create_layout({.font = *font, .font_size = 40.0f, .color = {1.0f, 1.0f, 1.0f, 1.0f}}, items).transform([](auto&& owner)
     {
         return owner.release();
@@ -662,7 +662,7 @@ TEST_F(text_test, decorations_add_colored_lines)
         return owner.release();
     })};
     ASSERT_TRUE(font);
-    const std::array<text::item, 1> items{text::span{" A", {.underline = true, .strikethrough = true, .color = core::vec4{0.0f, 1.0f, 0.0f, 1.0f}}}};
+    const std::array<text::item, 1> items{text::span{" A", {.underline = true, .strikethrough = true, .color = math::vec4{0.0f, 1.0f, 0.0f, 1.0f}}}};
     const auto layout{text::create_layout({.font = *font, .font_size = 32.0f, .color = {1.0f, 1.0f, 1.0f, 1.0f}}, items).transform([](auto&& owner)
     {
         return owner.release();
@@ -705,7 +705,7 @@ TEST_F(text_test, inline_images_apply_tint_and_wrap_as_indivisible_items)
     ASSERT_TRUE(image);
     const std::array<std::uint32_t, 1> source{0x804080FFu};
     ASSERT_TRUE(update(*image, {0, 0, 1, 1, 0}, {std::as_bytes(std::span{source}), 4}));
-    const std::array<text::item, 3> items{text::span{"", {.color = core::vec4{0.0f, 1.0f, 0.0f, 1.0f}}}, text::inline_image{*image, {16.0f, 20.0f}}, text::inline_image{*image, {16.0f, 20.0f}}};
+    const std::array<text::item, 3> items{text::span{"", {.color = math::vec4{0.0f, 1.0f, 0.0f, 1.0f}}}, text::inline_image{*image, {16.0f, 20.0f}}, text::inline_image{*image, {16.0f, 20.0f}}};
     const text::layout_desc desc{.font = *font, .font_size = 16.0f, .color = {1.0f, 1.0f, 1.0f, 1.0f}, .max_width = 17.0f, .wrapping_mode = text::wrapping::wrap};
     const auto layout{text::create_layout(desc, items).transform([](auto&& owner)
     {
@@ -1006,7 +1006,7 @@ TEST_F(text_test, rich_update_is_resolved_at_pass_end_and_released_after_recordi
         return owner.release();
     })};
     const std::array<text::item, 2> items{
-        text::span{"B", {.bold = true, .color = core::vec4{1.0f, 0.0f, 0.0f, 1.0f}}},
+        text::span{"B", {.bold = true, .color = math::vec4{1.0f, 0.0f, 0.0f, 1.0f}}},
         text::span{"C", {.font_size = 40.0f, .underline = true}}
     };
     const auto reference{text::create_layout(desc, items).transform([](auto&& owner)
@@ -1083,7 +1083,7 @@ TEST_F(text_test, overlap_preserves_directwrite_callback_order)
     const std::array<text::item, 3> items{
         text::span{"A", {}},
         text::inline_image{*image, {16.0f, 40.0f}},
-        text::span{"B", {.color = core::vec4{0.0f, 0.0f, 1.0f, 1.0f}}}
+        text::span{"B", {.color = math::vec4{0.0f, 0.0f, 1.0f, 1.0f}}}
     };
     const auto layout{text::create_layout({.font = *font, .font_size = 40.0f, .color = {1.0f, 1.0f, 1.0f, 1.0f}}, items).transform([](auto&& owner)
     {
@@ -1120,7 +1120,7 @@ TEST_F(text_test, span_boundaries_preserve_combining_and_right_to_left_shaping)
     ASSERT_TRUE(font);
     const auto vertex{create_shader(std::as_bytes(std::span{text_identity_vs})).release()};
     const auto pixel{create_shader(std::as_bytes(std::span{text_effect_ps})).release()};
-    const core::vec4 parameters{1.0f, 0.0f, 0.0f, 1.0f};
+    const math::vec4 parameters{1.0f, 0.0f, 0.0f, 1.0f};
     const text::effect effect{vertex, pixel, std::as_bytes(std::span{&parameters, 1})};
     const std::array<text::item, 5> items{text::span{"of", {}}, text::span{"fi", {}}, text::span{"ce e", {}}, text::span{"\xCC\x81", {}}, text::span{" אב", {}}};
     for (const auto alignment : {text::alignment::left, text::alignment::center, text::alignment::right})

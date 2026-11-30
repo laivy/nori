@@ -11,7 +11,7 @@
 
 #include <lodepng.h>
 
-#include <nori/core/vector.hpp>
+#include <nori/math/vector.hpp>
 
 #include "image_decode.hpp"
 
@@ -189,7 +189,7 @@ void write_normal_mip(const DirectX::Image& source, DirectX::Image& destination)
         auto output{destination.pixels + y * destination.rowPitch};
         for (std::size_t x{0}; x < destination.width; ++x)
         {
-            nori::core::vec3 normal{};
+            nori::math::vec3 normal{};
             float alpha{};
             std::size_t sample_count{};
             for (std::size_t offset_y{0}; offset_y < 2; ++offset_y)
@@ -200,7 +200,7 @@ void write_normal_mip(const DirectX::Image& source, DirectX::Image& destination)
                 {
                     const std::size_t source_x{std::min(source.width - 1, x * 2 + offset_x)};
                     auto pixel{input + source_x * 4};
-                    normal += nori::core::vec3{
+                    normal += nori::math::vec3{
                         static_cast<float>(pixel[0]) / 127.5f - 1.0f,
                         static_cast<float>(pixel[1]) / 127.5f - 1.0f,
                         static_cast<float>(pixel[2]) / 127.5f - 1.0f,
@@ -209,7 +209,7 @@ void write_normal_mip(const DirectX::Image& source, DirectX::Image& destination)
                     ++sample_count;
                 }
             }
-            normal = normal.normalized();
+            normal = nori::math::normalize(normal);
             auto encode = [](const float value)
             {
                 return static_cast<std::uint8_t>(std::clamp(value * 127.5f + 127.5f, 0.0f, 255.0f));
@@ -364,7 +364,7 @@ nori::resource::image copy_image(const DirectX::ScratchImage& source, const nori
     }
     return result;
 }
-} // namespace
+}
 
 namespace nori::asset
 {
@@ -408,4 +408,4 @@ result<resource::image> decode_image(const std::span<const std::byte> data, cons
     }
     return copy_image(*compressed, format);
 }
-} // namespace nori::asset
+}

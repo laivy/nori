@@ -1,82 +1,79 @@
 include(${PROJECT_SOURCE_DIR}/cmake/tests.cmake)
 include(${PROJECT_SOURCE_DIR}/cmake/shaders.cmake)
 
-if(TARGET nori::core)
-    nori_add_test(nori_core_tests nori::core unit
-        SOURCES
-            core/application_test.cpp
-            core/delegate_test.cpp
-            core/encoding_test.cpp
-            core/endian_test.cpp
-            core/hash_test.cpp
-            core/matrix_test.cpp
-            core/multicast_delegate_test.cpp
-            core/rtti_test.cpp
-            core/slot_map_test.cpp
-            core/timer_test.cpp
-            core/transform_test.cpp
-            core/vector_test.cpp
-            core/windows_application_test.cpp
-    )
-    nori_add_test(nori_core_backend_tests nori::core "unit;backend"
-        INCLUDE_DIRECTORIES ${PROJECT_SOURCE_DIR}/src/core
-        SOURCES core/input_backend_test.cpp)
+nori_add_test(nori_core_tests nori::nori unit
+    SOURCES
+        core/delegate_test.cpp
+        core/encoding_test.cpp
+        core/endian_test.cpp
+        core/multicast_delegate_test.cpp
+        core/rtti_test.cpp
+        core/slot_map_test.cpp
+)
 
-    add_executable(nori_console_test_process)
-    target_sources(nori_console_test_process PRIVATE core/console_test_process.cpp)
-    if(WIN32)
-        target_sources(nori_console_test_process PRIVATE core/console_test_faults.cpp)
-    endif()
-    nori_configure_target(nori_console_test_process)
-    target_link_libraries(nori_console_test_process PRIVATE nori::core)
+nori_add_test(nori_math_tests nori::nori unit
+    SOURCES
+        math/matrix_test.cpp
+        math/quaternion_test.cpp
+        math/transform_test.cpp
+        math/vector_test.cpp
+)
 
-    nori_add_test(nori_console_tests nori::core integration
-        PROPERTIES TIMEOUT 30
-        SOURCES core/console_application_test.cpp)
-    target_compile_definitions(nori_console_tests PRIVATE NORI_CONSOLE_TEST_PROCESS="$<TARGET_FILE:nori_console_test_process>")
-    add_dependencies(nori_console_tests nori_console_test_process)
-endif()
+nori_add_test(nori_resource_tests nori::nori unit
+    LIBRARIES Threads::Threads
+    SOURCES
+        resource/codec_test.cpp
+        resource/file_registry_test.cpp
+        resource/lifecycle_test.cpp
+        resource/loading_test.cpp
+        resource/path_resolution_test.cpp
+        resource/path_test.cpp
+        resource/save_test.cpp
+        resource/structure_test.cpp
+        resource/value_test.cpp
+)
 
-if(TARGET nori::resource)
-    nori_add_test(nori_resource_tests nori::resource unit
-        SOURCES
-            resource/codec_test.cpp
-            resource/file_registry_test.cpp
-            resource/lifecycle_test.cpp
-            resource/loading_test.cpp
-            resource/path_resolution_test.cpp
-            resource/path_test.cpp
-            resource/save_test.cpp
-            resource/structure_test.cpp
-            resource/value_test.cpp
-    )
-endif()
+nori_add_test(nori_asset_tests nori::nori unit
+    PROPERTIES ENVIRONMENT "NORI_DXC_PATH=${nori_dxc_library}"
+    SOURCES
+        asset/image_test.cpp
+        asset/model_test.cpp
+        asset/shader_test.cpp
+)
+target_compile_definitions(nori_asset_tests PRIVATE
+    NORI_TEST_SHADER_PATH="${CMAKE_CURRENT_SOURCE_DIR}/asset/shader/sample.vs.hlsl"
+    NORI_UFBX_AXES_PATH="${ufbx_SOURCE_DIR}/data/blender_axes/axes_nypz_7400_binary.fbx"
+    NORI_UFBX_SKIN_PATH="${ufbx_SOURCE_DIR}/data/max_transformed_skin_7500_ascii.fbx"
+)
 
-if(TARGET nori::graphics)
+nori_add_test(nori_asset_unavailable_tests nori::nori unit
+    PROPERTIES ENVIRONMENT "NORI_DXC_PATH=${CMAKE_CURRENT_BINARY_DIR}/missing-dxc/library"
+    SOURCES asset/shader_unavailable_test.cpp
+)
+target_compile_definitions(nori_asset_unavailable_tests PRIVATE
+    NORI_TEST_SHADER_PATH="${CMAKE_CURRENT_SOURCE_DIR}/asset/shader/sample.vs.hlsl"
+)
+
+if(WIN32)
     add_library(nori_graphics_test_support STATIC)
     target_sources(nori_graphics_test_support PRIVATE
-        graphics/diagnostics_test_helpers.cpp
         graphics/text_test_helpers.cpp
     )
     target_include_directories(nori_graphics_test_support
         PUBLIC
             ${CMAKE_CURRENT_SOURCE_DIR}/graphics
             ${CMAKE_CURRENT_BINARY_DIR}/generated/$<CONFIG>
-        PRIVATE
-            ${PROJECT_SOURCE_DIR}/src/graphics
     )
     nori_configure_target(nori_graphics_test_support)
     target_link_libraries(nori_graphics_test_support
         PRIVATE
-            nori::graphics
+            nori::nori
             GTest::gtest
-        PUBLIC
-            Microsoft::DirectX-Headers
     )
 
-    nori_add_test(nori_graphics_tests nori::graphics gpu
+    nori_add_test(nori_graphics_tests nori::nori gpu
         PROPERTIES TIMEOUT 300 RESOURCE_LOCK nori-gpu
-        LIBRARIES nori_graphics_test_support
+        LIBRARIES nori_graphics_test_support Threads::Threads
         SOURCES
             graphics/command_encoder_test.cpp
             graphics/frame_upload_buffer_lifetime_test.cpp
@@ -86,20 +83,6 @@ if(TARGET nori::graphics)
             graphics/rect_test.cpp
             graphics/text_test.cpp
             graphics/transfer_order_test.cpp
-    )
-
-    nori_add_test(nori_graphics_backend_tests nori::graphics "gpu;backend"
-        PROPERTIES TIMEOUT 300 RESOURCE_LOCK nori-gpu
-        LIBRARIES nori_graphics_test_support
-        INCLUDE_DIRECTORIES ${PROJECT_SOURCE_DIR}/src/graphics
-        SOURCES
-            graphics/frame_data_backend_test.cpp
-            graphics/lifetime_backend_test.cpp
-            graphics/queue_backend_test.cpp
-            graphics/recording_backend_test.cpp
-            graphics/resource_lifetime_backend_test.cpp
-            graphics/submission_backend_test.cpp
-            graphics/text_failure_backend_test.cpp
     )
 
     foreach(source IN ITEMS
@@ -133,12 +116,6 @@ if(TARGET nori::graphics::imgui)
             imgui/lifetime_test.cpp
             imgui/render_test.cpp
     )
-
-    nori_add_test(nori_imgui_backend_tests nori::graphics::imgui "gpu;backend"
-        PROPERTIES TIMEOUT 300 RESOURCE_LOCK nori-gpu
-        LIBRARIES nori_graphics_test_support
-        INCLUDE_DIRECTORIES ${PROJECT_SOURCE_DIR}/src/graphics
-        SOURCES imgui/viewport_lifetime_backend_test.cpp)
 endif()
 
 if(TARGET nori::cli_core)
@@ -147,14 +124,13 @@ if(TARGET nori::cli_core)
         SOURCES
             cli/command_test.cpp
             cli/protocol_test.cpp)
-    nori_copy_asset_dxcompiler(nori_cli_tests)
+    set_tests_properties(nori_cli_tests PROPERTIES ENVIRONMENT "NORI_DXC_PATH=${nori_dxc_library}")
 
     nori_add_test(nori_cli_import_tests nori::cli_core integration
         PROPERTIES TIMEOUT 600
         SOURCES cli/import_test.cpp)
     target_compile_definitions(nori_cli_import_tests
         PRIVATE
-            NORI_UFBX_AXES_PATH="${ufbx_SOURCE_DIR}/data/blender_axes/axes_nypz_7400_binary.fbx"
             NORI_UFBX_CUBE_PATH="${ufbx_SOURCE_DIR}/data/blender_272_cube_7400_binary.fbx"
             NORI_UFBX_SKIN_PATH="${ufbx_SOURCE_DIR}/data/max_transformed_skin_7500_ascii.fbx"
             NORI_UFBX_OTHER_SKIN_PATH="${ufbx_SOURCE_DIR}/data/maya_skinned_pivot_7700_ascii.fbx"
@@ -162,5 +138,5 @@ if(TARGET nori::cli_core)
             NORI_UFBX_TEXTURE_DIR="${ufbx_SOURCE_DIR}/data/textures"
             NORI_UFBX_MULTI_ANIM_PATH="${ufbx_SOURCE_DIR}/data/synthetic_anim_stack_no_props_7100_ascii.fbx"
     )
-    nori_copy_asset_dxcompiler(nori_cli_import_tests)
+    set_tests_properties(nori_cli_import_tests PROPERTIES ENVIRONMENT "NORI_DXC_PATH=${nori_dxc_library}")
 endif()

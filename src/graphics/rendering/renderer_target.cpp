@@ -90,7 +90,7 @@ resource::render_target_info renderer::make_render_target_info(const render_pass
         const resource::texture& tex{textures_->at(render_target.target)};
         if (info.signature.render_target_formats.empty())
         {
-            info.size = core::vec2{static_cast<float>(tex.width), static_cast<float>(tex.height)};
+            info.size = math::vec2{static_cast<float>(tex.width), static_cast<float>(tex.height)};
             info.signature.sample_count = tex.sample_count;
         }
         info.signature.render_target_formats.push_back(tex.format);
@@ -101,7 +101,7 @@ resource::render_target_info renderer::make_render_target_info(const render_pass
         info.signature.depth_stencil_format = tex.format;
         if (desc.render_targets.empty())
         {
-            info.size = core::vec2{static_cast<float>(tex.width), static_cast<float>(tex.height)};
+            info.size = math::vec2{static_cast<float>(tex.width), static_cast<float>(tex.height)};
             info.signature.sample_count = tex.sample_count;
         }
     }

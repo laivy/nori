@@ -7,7 +7,7 @@
 
 #include <directx/d3dx12.h>
 
-#include <nori/core/vector.hpp>
+#include <nori/math/vector.hpp>
 
 #include "command_queue.hpp"
 #include "descriptor_allocator.hpp"
@@ -23,8 +23,8 @@ namespace
 {
 struct blit_constants
 {
-    nori::core::vec2 source_offset;
-    nori::core::vec2 source_scale;
+    nori::math::vec2 source_offset;
+    nori::math::vec2 source_scale;
 };
 
 static_assert(sizeof(blit_constants) == 4 * sizeof(float));

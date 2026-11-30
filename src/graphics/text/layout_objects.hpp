@@ -12,9 +12,9 @@ namespace nori::graphics::text
 class color_effect final : public Microsoft::WRL::RuntimeClass<Microsoft::WRL::RuntimeClassFlags<Microsoft::WRL::ClassicCom>, IUnknown>
 {
 public:
-    color_effect(core::vec4 tint, std::optional<outline_desc> stroke);
+    color_effect(math::vec4 tint, std::optional<outline_desc> stroke);
 
-    core::vec4 color;
+    math::vec4 color;
     std::optional<outline_desc> outline;
 };
 

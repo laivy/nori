@@ -2,10 +2,9 @@ include_guard(GLOBAL)
 
 include(CMakePackageConfigHelpers)
 
-list(TRANSFORM nori_enabled_modules PREPEND nori_ OUTPUT_VARIABLE nori_install_targets)
-list(APPEND nori_install_targets nori)
-if(nori_enable_imgui)
-    list(APPEND nori_install_targets nori_imgui nori_graphics_imgui)
+set(nori_install_targets nori)
+if(NORI_ENABLE_IMGUI)
+    list(APPEND nori_install_targets nori_imgui)
 endif()
 
 install(TARGETS ${nori_install_targets}
@@ -39,7 +38,10 @@ install(FILES
     DESTINATION "${nori_cmake_install_dir}"
 )
 
-install(FILES "${PROJECT_SOURCE_DIR}/README.md" "${PROJECT_SOURCE_DIR}/LICENSE"
+install(FILES
+    "${PROJECT_SOURCE_DIR}/README.md"
+    "${PROJECT_SOURCE_DIR}/LICENSE"
+    "${PROJECT_BINARY_DIR}/THIRD_PARTY_NOTICES.txt"
     DESTINATION ${CMAKE_INSTALL_DOCDIR}
 )
 
@@ -62,15 +64,9 @@ if(PROJECT_IS_TOP_LEVEL)
         set(nori_package_arch x64)
     endif()
 
-    set(nori_toolset_version_json null)
     if(MSVC)
         set(nori_package_compiler msvc)
         string(REGEX REPLACE "^([0-9]+)([0-9])$" "\\1.\\2" nori_package_compiler_version "${MSVC_TOOLSET_VERSION}")
-        if(CMAKE_CXX_COMPILER MATCHES "/MSVC/([0-9.]+)/")
-            set(nori_toolset_version_json "\"${CMAKE_MATCH_1}\"")
-        elseif(CMAKE_VS_PLATFORM_TOOLSET_VERSION)
-            set(nori_toolset_version_json "\"${CMAKE_VS_PLATFORM_TOOLSET_VERSION}\"")
-        endif()
     else()
         if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
             set(nori_package_compiler gcc)
@@ -81,13 +77,6 @@ if(PROJECT_IS_TOP_LEVEL)
     endif()
 
     set(CPACK_PACKAGE_FILE_NAME "nori-${PROJECT_VERSION}-${nori_package_system}-${nori_package_arch}-${nori_package_compiler}-${nori_package_compiler_version}")
-
-    configure_file(
-        "${CMAKE_CURRENT_LIST_DIR}/package_build_info.cmake.in"
-        "${CMAKE_CURRENT_BINARY_DIR}/package_build_info.cmake"
-        @ONLY
-    )
-    set(CPACK_PRE_BUILD_SCRIPTS "${CMAKE_CURRENT_BINARY_DIR}/package_build_info.cmake")
 
     include(CPack)
 endif()

@@ -8,7 +8,7 @@
 
 namespace
 {
-void set_render_area(ID3D12GraphicsCommandList* command_list, nori::core::vec2 size)
+void set_render_area(ID3D12GraphicsCommandList* command_list, nori::math::vec2 size)
 {
     const D3D12_VIEWPORT native_viewport{0.0f, 0.0f, size.x, size.y, 0.0f, 1.0f};
     const D3D12_RECT scissor{0, 0, static_cast<LONG>(size.x), static_cast<LONG>(size.y)};

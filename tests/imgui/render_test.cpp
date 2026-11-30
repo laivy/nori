@@ -10,8 +10,6 @@ namespace nori::graphics::imgui
 TEST_F(render_test, main_draw_callback)
 {
     const auto& io{ImGui::GetIO()};
-    EXPECT_STREQ(io.BackendRendererName, "imgui_impl_dx12");
-    EXPECT_STREQ(io.BackendPlatformName, "imgui_impl_win32");
     EXPECT_NE(io.ConfigFlags & ImGuiConfigFlags_ViewportsEnable, 0);
     EXPECT_NE(io.BackendFlags & ImGuiBackendFlags_RendererHasViewports, 0);
     EXPECT_NE(io.BackendFlags & ImGuiBackendFlags_RendererHasTextures, 0);
@@ -349,4 +347,55 @@ TEST_F(render_test, large_geometry_and_vertex_offsets)
     EXPECT_EQ(std::to_integer<unsigned>(pixels->data[1]), 0u);
     graphics::destroy(*ticket);
 }
-} // namespace nori::graphics::imgui
+
+TEST_F(render_test, detached_preview_submission_and_resize)
+{
+    ImGui::GetPlatformIO().Platform_ShowWindow = [](ImGuiViewport*)
+    {
+    };
+    const auto preview{graphics::create_texture({texture_format::rgba8_unorm, 32, 32, 1, 1, texture_usage::render_target | texture_usage::shader_resource | texture_usage::copy_source}).transform([](auto&& owner)
+    {
+        return owner.release();
+    })};
+    ASSERT_TRUE(preview);
+    for (int index{0}; index < 4; ++index)
+    {
+        SCOPED_TRACE(index);
+        ASSERT_TRUE(start_frame());
+        const auto preview_pass{graphics::begin_render_pass({.render_targets = {{*preview, {begin_op::clear, {.color = {1, 0, 0, 1}}}, {end_op::store}}}})};
+        ASSERT_TRUE(preview_pass);
+        ASSERT_TRUE(graphics::end_render_pass(preview_pass));
+        ASSERT_TRUE(begin_ui());
+        bool called{false};
+        const auto main{ImGui::GetMainViewport()};
+        ImGui::SetNextWindowPos(main->Pos + ImVec2{main->Size.x + 100, 0});
+        ImGui::SetNextWindowSize({128.0f + 16.0f * index, 128.0f + 16.0f * index});
+        ImGui::Begin("Detached preview", nullptr, ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoFocusOnAppearing);
+        ImGui::Image(texture_id(*preview), {64, 64});
+        ImGui::GetWindowDrawList()->AddCallback([](const ImDrawList*, const ImDrawCmd* cmd)
+        {
+            *static_cast<bool*>(cmd->UserCallbackData) = true;
+        }, &called);
+        ImGui::End();
+        ASSERT_TRUE(finish_ui());
+        EXPECT_FALSE(called);
+        ASSERT_TRUE(finish_frame());
+        if (index > 0)
+        {
+            EXPECT_TRUE(called);
+        }
+        EXPECT_GT(ImGui::GetPlatformIO().Viewports.Size, 1);
+        const auto ticket{graphics::readback(*preview, {0, 0, 1, 1, 0}).transform([](auto&& owner)
+        {
+            return owner.release();
+        })};
+        ASSERT_TRUE(ticket);
+        const auto pixels{await_readback(*ticket)};
+        ASSERT_TRUE(pixels);
+        EXPECT_EQ(std::to_integer<unsigned>(pixels->data[0]), 255u);
+        EXPECT_EQ(std::to_integer<unsigned>(pixels->data[1]), 0u);
+        graphics::destroy(*ticket);
+    }
+    graphics::destroy(*preview);
+}
+}

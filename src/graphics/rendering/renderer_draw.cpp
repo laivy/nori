@@ -17,10 +17,10 @@ namespace
 {
 struct text_constants
 {
-    nori::core::vec2 target_size;
-    nori::core::vec2 offset;
-    nori::core::vec4 color;
-    nori::core::vec2 layout_size;
+    nori::math::vec2 target_size;
+    nori::math::vec2 offset;
+    nori::math::vec4 color;
+    nori::math::vec2 layout_size;
     std::uint32_t outline_pass;
     float padding;
 };
@@ -150,7 +150,7 @@ bool renderer::execute(const command_buffer& buffer)
             }
             else if constexpr (std::same_as<T, line_draw_desc>)
             {
-                return render_line(value, core::vec2{vp.Width, vp.Height});
+                return render_line(value, math::vec2{vp.Width, vp.Height});
             }
             else if constexpr (std::same_as<T, rect_draw_desc>)
             {

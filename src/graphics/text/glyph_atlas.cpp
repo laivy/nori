@@ -161,8 +161,8 @@ result<glyph_location> glyph_atlas::glyph(IDWriteFontFace* face, float em_size, 
         bounds.top,
         width,
         height,
-        core::vec2{static_cast<float>(placement->x) / atlas_size, static_cast<float>(placement->y) / atlas_size},
-        core::vec2{static_cast<float>(placement->x + width) / atlas_size, static_cast<float>(placement->y + height) / atlas_size}
+        math::vec2{static_cast<float>(placement->x) / atlas_size, static_cast<float>(placement->y) / atlas_size},
+        math::vec2{static_cast<float>(placement->x + width) / atlas_size, static_cast<float>(placement->y + height) / atlas_size}
     };
     if (!std::ranges::contains(cached_faces_, face, [](const auto& cached)
     {

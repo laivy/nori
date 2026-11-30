@@ -72,7 +72,7 @@ TEST(multicast_delegate_test, move_assignment_reentry)
     EXPECT_EQ(calls, 112);
 }
 
-TEST(multicast_delegate_test, slot_reuse)
+TEST(multicast_delegate_test, removed_listener_remains_invalid)
 {
     nori::core::multicast_delegate<void()> event;
     EXPECT_FALSE(event.is_bound());
@@ -91,8 +91,8 @@ TEST(multicast_delegate_test, slot_reuse)
     {
         ++calls;
     })};
-    EXPECT_EQ(first.index, replacement.index);
-    EXPECT_NE(first.generation, replacement.generation);
+    EXPECT_NE(first, replacement);
+    EXPECT_FALSE(event.remove(first));
     event.broadcast();
     EXPECT_EQ(calls, 2);
 }
@@ -338,8 +338,8 @@ TEST(multicast_delegate_test, removal_reentry)
     {
     })};
     EXPECT_TRUE(event.remove(listener));
-    EXPECT_EQ(replacement.index, listener.index);
-    EXPECT_NE(replacement.generation, listener.generation);
+    EXPECT_NE(replacement, listener);
+    EXPECT_FALSE(event.remove(listener));
     event.broadcast();
     EXPECT_EQ(calls, 1);
 }

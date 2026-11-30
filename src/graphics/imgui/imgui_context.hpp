@@ -1,7 +1,7 @@
 #pragma once
 #include <memory>
 
-#include <nori/core/vector.hpp>
+#include <nori/math/vector.hpp>
 #include <nori/graphics/imgui.hpp>
 
 struct ID3D12GraphicsCommandList;
@@ -37,7 +37,7 @@ public:
 
     bool process_window_message(HWND hwnd, UINT message, WPARAM w_param, LPARAM l_param);
 
-    void begin_frame(core::vec2 render_target_size);
+    void begin_frame(math::vec2 render_target_size);
     void end_frame(ID3D12GraphicsCommandList* command_list);
     bool render_platform_windows(); // 렌더링 수행했으면 true
 
@@ -45,7 +45,7 @@ private:
     context();
 
     bool is_rendered_;
-    core::vec2 render_target_size_;
+    math::vec2 render_target_size_;
 };
 
 bool render_platform_windows();

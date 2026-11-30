@@ -1,4 +1,5 @@
 add_library(nori_imgui STATIC)
+add_library(nori::graphics::imgui ALIAS nori_imgui)
 
 target_sources(nori_imgui
     PUBLIC
@@ -19,6 +20,9 @@ target_sources(nori_imgui
             ${imgui_SOURCE_DIR}/imstb_truetype.h
             ${imgui_SOURCE_DIR}/misc/cpp/imgui_stdlib.h
     PRIVATE
+        imgui_accessor.cpp
+        imgui_context.cpp
+        imgui_context.hpp
         ${imgui_SOURCE_DIR}/backends/imgui_impl_dx12.cpp
         ${imgui_SOURCE_DIR}/backends/imgui_impl_win32.cpp
         ${imgui_SOURCE_DIR}/imgui.cpp
@@ -33,15 +37,16 @@ target_include_directories(nori_imgui SYSTEM PUBLIC
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/imgui>
 )
 
+target_include_directories(nori_imgui PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/..)
+
 nori_configure_target(nori_imgui NO_WARNINGS)
 target_compile_definitions(nori_imgui PUBLIC
     IMGUI_DEFINE_MATH_OPERATORS
     IMGUI_DISABLE_OBSOLETE_FUNCTIONS
 )
-set_target_properties(nori_imgui PROPERTIES EXPORT_NAME imgui)
-
-add_library(nori_graphics_imgui INTERFACE)
-add_library(nori::graphics::imgui ALIAS nori_graphics_imgui)
-
-target_link_libraries(nori_graphics_imgui INTERFACE nori::graphics nori_imgui)
-set_target_properties(nori_graphics_imgui PROPERTIES EXPORT_NAME graphics::imgui)
+target_compile_definitions(nori_imgui PRIVATE USING_DIRECTX_HEADERS)
+target_link_libraries(nori_imgui
+    PUBLIC nori::nori
+    PRIVATE "$<BUILD_LOCAL_INTERFACE:Microsoft::DirectX-Headers>" d3d12 dxgi d3dcompiler dwmapi
+)
+set_target_properties(nori_imgui PROPERTIES EXPORT_NAME graphics::imgui)

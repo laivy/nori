@@ -15,34 +15,34 @@ namespace
 {
 struct line_vertex
 {
-    nori::core::vec2 position;
-    nori::core::vec2 local;
+    nori::math::vec2 position;
+    nori::math::vec2 local;
 };
 
 struct line_constants
 {
-    nori::core::vec2 target_size;
-    nori::core::vec2 half_size;
-    nori::core::vec4 color;
+    nori::math::vec2 target_size;
+    nori::math::vec2 half_size;
+    nori::math::vec4 color;
 };
 
 struct rect_vertex
 {
-    nori::core::vec2 position;
-    nori::core::vec4 color;
+    nori::math::vec2 position;
+    nori::math::vec4 color;
 };
 
 struct rect_constants
 {
-    nori::core::vec2 target_size;
-    nori::core::vec2 offset;
-    nori::core::vec4 tint;
+    nori::math::vec2 target_size;
+    nori::math::vec2 offset;
+    nori::math::vec4 tint;
 };
 } // namespace
 
 namespace nori::graphics::rendering
 {
-bool renderer::render_line(const line_draw_desc& desc, core::vec2 viewport_size)
+bool renderer::render_line(const line_draw_desc& desc, math::vec2 viewport_size)
 {
     assert(active_pass_);
 
@@ -83,13 +83,13 @@ bool renderer::render_line(const line_draw_desc& desc, core::vec2 viewport_size)
     {
         return false;
     }
-    const core::vec2 tangent{static_cast<float>(tangent_x), static_cast<float>(tangent_y)};
-    const core::vec2 normal{-tangent.y, tangent.x};
-    const core::vec2 half_size{static_cast<float>((max_x - min_x) * 0.5), static_cast<float>((max_y - min_y) * 0.5)};
-    const core::vec2 padding{static_cast<float>(padding_x), static_cast<float>(padding_y)};
+    const math::vec2 tangent{static_cast<float>(tangent_x), static_cast<float>(tangent_y)};
+    const math::vec2 normal{-tangent.y, tangent.x};
+    const math::vec2 half_size{static_cast<float>((max_x - min_x) * 0.5), static_cast<float>((max_y - min_y) * 0.5)};
+    const math::vec2 padding{static_cast<float>(padding_x), static_cast<float>(padding_y)};
     const auto center_x{(min_x + max_x) * 0.5};
     const auto center_y{(min_y + max_y) * 0.5};
-    const core::vec2 center{
+    const math::vec2 center{
         static_cast<float>(target_size.x * 0.5 + tangent_x * center_x - tangent_y * center_y),
         static_cast<float>(target_size.y * 0.5 + tangent_y * center_x + tangent_x * center_y),
     };
@@ -114,7 +114,7 @@ bool renderer::render_line(const line_draw_desc& desc, core::vec2 viewport_size)
     return render_draw(state, {static_cast<std::uint32_t>(vertices.size()), 1, 0, 0});
 }
 
-bool renderer::render_rectangles(std::span<const rect_draw_desc> rectangles, core::vec2 offset, core::vec4 tint)
+bool renderer::render_rectangles(std::span<const rect_draw_desc> rectangles, math::vec2 offset, math::vec4 tint)
 {
     assert(active_pass_);
 

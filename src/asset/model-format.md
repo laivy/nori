@@ -5,7 +5,8 @@ small `NMDL` manifest binary and its children contain independent mesh, animatio
 The previous single-binary payload is not supported and must be reimported.
 
 `nori::resource::try_get<nori::resource::model>()` loads the texture children in manifest order.
-The returned model owns the compressed image bytes.
+The returned model owns the compressed image bytes. Node and animation rotations use
+`nori::math::quat`; the binary layout remains four floats in x, y, z, w order.
 
 ```text
 model/

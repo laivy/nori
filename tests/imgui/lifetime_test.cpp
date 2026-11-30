@@ -13,24 +13,29 @@ TEST_F(lifetime_test, shutdown_with_recorded_ui)
     graphics::shutdown();
 }
 
-TEST_F(lifetime_test, repeated_initialization_releases_font_textures)
+TEST_F(lifetime_test, repeated_initialization_preserves_rendering)
 {
-    std::optional<ImTextureID> descriptor;
     for (int index{0}; index < 2; ++index)
     {
         SCOPED_TRACE(index);
         ASSERT_TRUE(start_frame());
         ASSERT_TRUE(begin_ui());
-        ImGui::GetForegroundDrawList(ImGui::GetMainViewport())->AddText({8, 8}, IM_COL32_WHITE, "Descriptor recycling");
+        ImGui::GetForegroundDrawList(ImGui::GetMainViewport())->AddRectFilled({8, 8}, {32, 32}, IM_COL32(255, 0, 0, 255));
         ASSERT_TRUE(finish_ui());
-        const auto current{ImGui::GetIO().Fonts->TexData->TexID};
-        ASSERT_NE(current, ImTextureID_Invalid);
-        if (descriptor)
-        {
-            EXPECT_EQ(current, *descriptor);
-        }
-        descriptor = current;
         ASSERT_TRUE(finish_frame());
+        const auto request{graphics::readback(color_, {16, 16, 1, 1, 0}).transform([](auto&& owner)
+        {
+            return owner.release();
+        })};
+        ASSERT_TRUE(request);
+        const auto pixels{await_readback(*request)};
+        ASSERT_TRUE(pixels);
+        ASSERT_GE(pixels->data.size(), 4u);
+        EXPECT_EQ(pixels->data[0], std::byte{255});
+        EXPECT_EQ(pixels->data[1], std::byte{0});
+        EXPECT_EQ(pixels->data[2], std::byte{0});
+        EXPECT_EQ(pixels->data[3], std::byte{255});
+        graphics::destroy(*request);
         shutdown();
         ASSERT_TRUE(initialize(window_));
         ImGui::GetIO().IniFilename = nullptr;
@@ -49,4 +54,4 @@ TEST_F(lifetime_test, shutdown_detaches_callbacks)
     ASSERT_TRUE(finish_ui());
     ASSERT_TRUE(finish_frame());
 }
-} // namespace nori::graphics::imgui
+}

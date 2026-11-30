@@ -7,7 +7,7 @@ std::vector<std::byte> text_font_fixture(std::string_view name)
     return load_test_font(std::filesystem::path{__FILE__}.parent_path() / "testdata" / name);
 }
 
-std::vector<std::byte> draw_layout(nori::graphics::text::layout_handle layout, nori::core::vec4 tint, const std::function<void()>& before_replay, const std::function<void()>& after_replay, std::optional<nori::graphics::text::effect> effect, nori::core::vec2 position, const std::function<void(nori::graphics::render_pass_handle)>& record)
+std::vector<std::byte> draw_layout(nori::graphics::text::layout_handle layout, nori::math::vec4 tint, const std::function<void()>& before_replay, const std::function<void()>& after_replay, std::optional<nori::graphics::text::effect> effect, nori::math::vec2 position, const std::function<void(nori::graphics::render_pass_handle)>& record)
 {
     const auto target{create_texture({texture_format::rgba8_unorm, 160, 96, 1, 1, texture_usage::render_target | texture_usage::copy_source}).transform([](auto&& owner)
     {

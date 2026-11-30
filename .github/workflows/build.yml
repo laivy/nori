@@ -32,6 +32,14 @@ jobs:
             os: ubuntu-24.04
             workflow: linux-verify
             configure-preset: linux-gcc-x64
+          - name: windows debug x64 (msvc 145)
+            os: windows-2025-vs2026
+            workflow: windows-dev
+            configure-preset: windows-msvc-x64
+          - name: linux debug x64 (gcc 16)
+            os: ubuntu-24.04
+            workflow: linux-dev
+            configure-preset: linux-gcc-x64
 
     steps:
       - name: checkout

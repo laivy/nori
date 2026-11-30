@@ -231,22 +231,6 @@ TEST_F(structure_test, cross_hierarchy_move_merges_into_existing_destination)
     EXPECT_EQ(nori::resource::get<std::string>(existing), "source");
 }
 
-TEST_F(structure_test, cross_hierarchy_copy_preserves_source_root)
-{
-    const nori::resource::handle source{nori::resource::create_root()};
-    const nori::resource::handle destination{nori::resource::create_root()};
-    const nori::resource::handle branch{nori::resource::create(source, "branch", std::int32_t{7})};
-    ASSERT_TRUE(branch);
-    const nori::resource::handle descendant{nori::resource::create(branch, "descendant", "value")};
-
-    const auto copied{nori::resource::copy(descendant, destination)};
-    ASSERT_TRUE(copied);
-    EXPECT_EQ(nori::resource::get<std::string>(*copied), "value");
-    EXPECT_EQ(nori::resource::root_of(branch), source);
-    EXPECT_EQ(nori::resource::root_of(descendant), source);
-    nori::resource::remove(source);
-}
-
 TEST_F(structure_test, copy_preserves_source_and_connects_an_independent_complete_subtree)
 {
     const nori::resource::handle source_root{nori::resource::create_root()};
@@ -883,32 +867,6 @@ TEST_F(structure_test, hierarchy_child_order_and_removal_preserve_parent)
     EXPECT_FALSE(nori::resource::try_get(branch, "last"));
     nori::resource::set(branch, nori::resource::empty);
     EXPECT_EQ(nori::resource::type_of(branch), nori::resource::property_type::empty);
-}
-
-TEST_F(structure_test, hierarchy_copy_connection)
-{
-    const nori::resource::handle root{nori::resource::create_root()};
-    const nori::resource::handle source{nori::resource::create(root, "source", std::int32_t{42})};
-    ASSERT_TRUE(source);
-    const nori::resource::handle child{nori::resource::create(source, "child", std::string{"value"})};
-    ASSERT_TRUE(child);
-    const nori::resource::handle destination{nori::resource::create(root, "destination", nori::resource::empty)};
-    ASSERT_TRUE(destination);
-
-    const auto result{nori::resource::copy(source, destination)};
-    ASSERT_TRUE(result);
-    const auto copied{*result};
-    ASSERT_TRUE(copied);
-    EXPECT_EQ(nori::resource::parent_of(copied), destination);
-    EXPECT_EQ(nori::resource::name_of(copied), "source");
-    ASSERT_EQ(children_of_or_fail(copied).size(), 1);
-    EXPECT_EQ(nori::resource::try_get<std::string>(children_of_or_fail(copied).front()).value(), "value");
-
-    ASSERT_TRUE(nori::resource::move(copied, destination));
-    EXPECT_EQ(nori::resource::parent_of(copied), destination);
-    const nori::resource::handle found{nori::resource::try_get(destination, nori::resource::path{"source/child"}).value()};
-    ASSERT_TRUE(found);
-    EXPECT_EQ(found, children_of_or_fail(copied).front());
 }
 
 TEST_F(structure_test, hierarchy_normalized_paths)

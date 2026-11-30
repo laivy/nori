@@ -4,10 +4,6 @@
 #include "resource/buffer_manager.hpp"
 #include "resource/swap_chain_manager.hpp"
 
-#ifdef NORI_ENABLE_IMGUI
-#include "imgui/imgui_context.hpp"
-#endif
-
 namespace nori::graphics
 {
 bool context::begin_frame()
@@ -35,22 +31,10 @@ bool context::end_render_pass(render_pass_handle handle)
     return renderer_->render(desc, buffers);
 }
 
-#ifdef NORI_ENABLE_IMGUI
-bool context::begin_imgui_render_pass(imgui::context& ui, const render_pass_desc& desc)
+void context::set_platform_window_renderer(bool (*render)()) noexcept
 {
-    const resource::render_target_info info{renderer_->make_render_target_info(desc)};
-    renderer_->begin_rendering(desc, info);
-    ui.begin_frame(info.size);
-    return true;
+    platform_window_renderer_ = render;
 }
-
-bool context::end_imgui_render_pass(imgui::context& ui)
-{
-    ui.end_frame(renderer_->command_list());
-    renderer_->end_rendering();
-    return true;
-}
-#endif
 
 bool context::end_frame()
 {
@@ -60,12 +44,10 @@ bool context::end_frame()
     {
         return false;
     }
-#ifdef NORI_ENABLE_IMGUI
-    if (imgui::render_platform_windows() && queue->signal() == 0)
+    if (platform_window_renderer_ && platform_window_renderer_() && queue->signal() == 0)
     {
         return false;
     }
-#endif
     queue->end_frame();
     return true;
 }
@@ -92,4 +74,4 @@ void context::wait(std::uint64_t fence_value)
         queue_->collect();
     }
 }
-} // namespace nori::graphics
+}
