@@ -44,5 +44,6 @@ if(NORI_INSTALL)
     endif()
     install(TARGETS nori_cli
         RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+        CONFIGURATIONS Release
     )
 endif()
