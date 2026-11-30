@@ -68,3 +68,5 @@ Windows에서는 실행 파일 디렉터리 및 시스템 디렉터리에서 `dx
 ## 라이선스
 
 [MIT License](LICENSE)
+
+배포 패키지의 `THIRD_PARTY_NOTICES.txt`에는 포함된 외부 의존성의 라이선스 및 고지가 수록된다. 공식 배포 패키지는 `README.md`, `LICENSE`, `THIRD_PARTY_NOTICES.txt`를 최상위에 제공한다.

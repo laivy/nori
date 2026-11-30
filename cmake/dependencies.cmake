@@ -4,14 +4,21 @@ find_package(Threads REQUIRED)
 
 include(FetchContent)
 
-function(nori_register_package_license source_file installed_name)
+if(NORI_INSTALL)
+    file(WRITE "${PROJECT_BINARY_DIR}/THIRD_PARTY_NOTICES.txt" "Third-party licenses and notices\n")
+endif()
+
+function(nori_register_package_license source_file notice_name)
     if(NOT EXISTS "${source_file}")
         message(FATAL_ERROR "Required package license file was not found: ${source_file}")
     endif()
 
-    install(FILES "${source_file}"
-        DESTINATION "${CMAKE_INSTALL_DOCDIR}/licenses"
-        RENAME "${installed_name}"
+    file(READ "${source_file}" notice)
+    file(APPEND "${PROJECT_BINARY_DIR}/THIRD_PARTY_NOTICES.txt"
+        "\n================================================================\n"
+        "${notice_name}\n"
+        "================================================================\n\n"
+        "${notice}\n"
     )
 endfunction()
 
@@ -155,6 +162,9 @@ endif()
 if(NORI_INSTALL)
     nori_register_package_license("${directxshadercompiler_SOURCE_DIR}/LICENSE-MS.txt" dxcompiler-LICENSE-MS.txt)
     nori_register_package_license("${directxshadercompiler_SOURCE_DIR}/LICENSE-LLVM.txt" dxcompiler-LICENSE-LLVM.txt)
+    if(EXISTS "${directxshadercompiler_SOURCE_DIR}/ThirdPartyNotices.txt")
+        nori_register_package_license("${directxshadercompiler_SOURCE_DIR}/ThirdPartyNotices.txt" dxcompiler-ThirdPartyNotices.txt)
+    endif()
 endif()
 
 if(NOT WIN32)
