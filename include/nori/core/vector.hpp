@@ -2,9 +2,8 @@
 
 namespace nori::core
 {
-class vec2
+struct vec2
 {
-public:
     constexpr bool operator==(const vec2&) const noexcept = default;
     constexpr vec2& operator+=(vec2 rhs) noexcept;
     constexpr vec2& operator-=(vec2 rhs) noexcept;
@@ -15,9 +14,8 @@ public:
     float y;
 };
 
-class vec3
+struct vec3
 {
-public:
     constexpr bool operator==(const vec3&) const noexcept = default;
     constexpr vec3& operator+=(vec3 rhs) noexcept;
     constexpr vec3& operator-=(vec3 rhs) noexcept;
@@ -29,9 +27,8 @@ public:
     float z;
 };
 
-class vec4
+struct vec4
 {
-public:
     constexpr bool operator==(const vec4&) const noexcept = default;
     constexpr vec4& operator+=(vec4 rhs) noexcept;
     constexpr vec4& operator-=(vec4 rhs) noexcept;

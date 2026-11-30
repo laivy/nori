@@ -29,6 +29,7 @@ quat::quat(vec3 euler_angles) noexcept
 }
 
 quat::quat(vec3 from, vec3 to) noexcept
+    : quat{}
 {
     const vec3 normal{cross(from, to)};
     const float sine{length(normal)};

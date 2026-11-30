@@ -3,9 +3,8 @@
 
 namespace nori::core
 {
-class mat4
+struct mat4
 {
-public:
     constexpr bool operator==(const mat4&) const noexcept = default;
 
     float m11;

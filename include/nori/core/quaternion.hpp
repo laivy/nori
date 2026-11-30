@@ -4,10 +4,9 @@
 
 namespace nori::core
 {
-class quat
+struct quat
 {
-public:
-    constexpr quat() noexcept = default;
+    constexpr quat() noexcept;
     constexpr quat(float x, float y, float z, float w) noexcept;
     // axis must be a unit vector
     quat(vec3 axis, float radians) noexcept;
@@ -18,13 +17,18 @@ public:
 
     constexpr bool operator==(const quat&) const noexcept = default;
 
-    float x{0.0f};
-    float y{0.0f};
-    float z{0.0f};
-    float w{1.0f};
+    float x;
+    float y;
+    float z;
+    float w;
 
     static const quat identity;
 };
+
+constexpr quat::quat() noexcept
+    : quat{0.0f, 0.0f, 0.0f, 1.0f}
+{
+}
 
 constexpr quat::quat(float x, float y, float z, float w) noexcept
     : x{x}, y{y}, z{z}, w{w}
