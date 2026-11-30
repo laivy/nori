@@ -1,0 +1,11 @@
+#pragma once
+#include <nori/core/abort.hpp>
+#include <nori/core/delegate.hpp>
+#include <nori/core/encoding.hpp>
+#include <nori/core/endian.hpp>
+#include <nori/core/handle.hpp>
+#include <nori/core/hash.hpp>
+#include <nori/core/multicast_delegate.hpp>
+#include <nori/core/rtti.hpp>
+#include <nori/core/slot_map.hpp>
+#include <nori/core/timer.hpp>
