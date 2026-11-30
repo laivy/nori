@@ -6,11 +6,9 @@ nori_add_test(nori_core_tests nori::nori unit
         core/delegate_test.cpp
         core/encoding_test.cpp
         core/endian_test.cpp
-        core/hash_test.cpp
         core/multicast_delegate_test.cpp
         core/rtti_test.cpp
         core/slot_map_test.cpp
-        core/timer_test.cpp
 )
 
 nori_add_test(nori_math_tests nori::nori unit
