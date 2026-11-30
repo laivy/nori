@@ -7,7 +7,6 @@
 #include <gtest/gtest.h>
 
 #include "cli_test_helpers.hpp"
-#include "command/common.hpp"
 
 namespace
 {
@@ -93,7 +92,7 @@ TEST_F(command_test, get_returns_opaque_summary)
     write_bytes(binary_path_, {0, 1, 2, 3});
     ASSERT_TRUE(call("import", {{"type", "binary"}, {"path", lhs_ + "::binary"}, {"source", binary_path_.generic_string()}}));
 
-    const auto image_handle{nori::cli::command::create(lhs_ + "::image")};
+    const auto image_handle{nori::resource::create(nori::resource::get(lhs_), "image", nori::resource::empty)};
     ASSERT_TRUE(image_handle);
     const nori::resource::image stored_image{
         .width = 1,
@@ -101,7 +100,7 @@ TEST_F(command_test, get_returns_opaque_summary)
         .mip_levels = 1,
         .data = std::vector<std::byte>(4)
     };
-    nori::resource::set(*image_handle, stored_image);
+    nori::resource::set(image_handle, stored_image);
 
     const auto binary_result{call("get", {{"path", lhs_ + "::binary"}})};
     const auto image_result{call("get", {{"path", lhs_ + "::image"}})};

@@ -16,27 +16,8 @@
 #include <nori/graphics/render_pass.hpp>
 #include <nori/resource.hpp>
 
-#include "diagnostics_test_helpers.hpp"
-
 namespace
 {
-class submission_queue_gate
-{
-public:
-    explicit submission_queue_gate(Microsoft::WRL::ComPtr<ID3D12Fence> fence) :
-        fence_{std::move(fence)}
-    {
-    }
-
-    ~submission_queue_gate()
-    {
-        fence_->Signal(1);
-    }
-
-private:
-    Microsoft::WRL::ComPtr<ID3D12Fence> fence_;
-};
-
 bool submit_and_wait()
 {
     const auto submission{nori::graphics::submit()};
@@ -67,20 +48,16 @@ class shared_graphics_device_test : public testing::Test
 protected:
     static void SetUpTestSuite()
     {
-        device_ = nori::graphics::test_support::acquire_device();
-        if (!device_)
+        if (!nori::graphics::initialize())
         {
             GTEST_SKIP() << "graphics device unavailable, skipping GPU tests";
         }
+        nori::graphics::shutdown();
     }
 
     static void TearDownTestSuite()
     {
-        device_.Reset();
     }
-
-private:
-    inline static Microsoft::WRL::ComPtr<ID3D12Device> device_;
 };
 
 class initialized_graphics_test : public testing::Test

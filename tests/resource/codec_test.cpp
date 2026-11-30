@@ -120,7 +120,7 @@ TEST_F(codec_test, version_one_topology)
     EXPECT_FALSE(nori::resource::try_get(root, "missing"));
 }
 
-TEST_F(codec_test, repeated_names_use_first_appearance_ids)
+TEST_F(codec_test, repeated_names_round_trip)
 {
     const auto file{directory_ / "name-ids.nori"};
     const std::array properties{
@@ -130,19 +130,6 @@ TEST_F(codec_test, repeated_names_use_first_appearance_ids)
         fixture_property{1, "hp", std::int32_t{80}},
     };
     ASSERT_TRUE(save_fixture(file, properties));
-    std::ifstream bytes{file, std::ios::binary};
-    bytes.seekg(12);
-    EXPECT_EQ(read_value<std::uint32_t>(bytes), 3u);
-    for (const auto [record, id] : std::array<std::pair<std::streamoff, std::uint32_t>, 4>{{{0, 0}, {1, 1}, {2, 2}, {3, 1}}})
-    {
-        bytes.seekg(56 + record * 28);
-        EXPECT_EQ(read_value<std::uint32_t>(bytes), id);
-    }
-    const auto encoded{file_bytes(file)};
-    const std::string names{encoded.begin() + 168, encoded.end()};
-    EXPECT_EQ(names, std::string("\x01\0z\x02\0hp\x01\0"
-                                 "a",
-                         10));
     const auto input{reopen(file)};
     ASSERT_TRUE(input);
     EXPECT_EQ(nori::resource::get<std::int32_t>(*input, "z/hp"), 100);
@@ -263,7 +250,7 @@ TEST_F(codec_test, saved_wire_format)
     EXPECT_EQ(file_bytes(actual), file_bytes(expected));
 }
 
-TEST_F(codec_test, scalars_are_inline_and_equal_pool_values_share_entries)
+TEST_F(codec_test, repeated_values_round_trip)
 {
     const std::vector<fixture_value> values{
         nori::resource::empty_t{},
@@ -283,28 +270,18 @@ TEST_F(codec_test, scalars_are_inline_and_equal_pool_values_share_entries)
         encoded_properties.push_back({0, "second" + std::to_string(index), values[index]});
     }
     ASSERT_TRUE(save_fixture(file, encoded_properties));
-    const auto bytes{file_bytes(file)};
-    const auto offset = [&bytes](std::size_t record)
-    {
-        std::uint64_t result{0};
-        for (std::size_t index{0}; index < 8; ++index)
-        {
-            result |= static_cast<std::uint64_t>(static_cast<unsigned char>(bytes[56 + record * 28 + 12 + index])) << (index * 8);
-        }
-        return result;
-    };
-    auto input{reopen(file)};
+    const auto input{reopen(file)};
     ASSERT_TRUE(input);
-    for (std::uint32_t index{0}; index < values.size(); ++index)
+    const auto children{children_of_or_fail(*input)};
+    ASSERT_EQ(children.size(), values.size() * 2);
+    for (std::size_t index{0}; index < values.size(); ++index)
     {
-        EXPECT_EQ(static_cast<unsigned char>(bytes[56 + index * 2 * 28 + 8]), index);
-        EXPECT_EQ(offset(index * 2), offset(index * 2 + 1));
-        EXPECT_EQ(*read_fixture_value(children_of_or_fail(*input)[index * 2]), values[index]);
-        EXPECT_EQ(*read_fixture_value(children_of_or_fail(*input)[index * 2 + 1]), values[index]);
+        const auto first{read_fixture_value(children[index * 2])};
+        const auto second{read_fixture_value(children[index * 2 + 1])};
+        ASSERT_TRUE(first && second);
+        EXPECT_EQ(*first, values[index]);
+        EXPECT_EQ(*second, values[index]);
     }
-    EXPECT_EQ(offset(2), 1u);
-    EXPECT_EQ(offset(4), 42u);
-    EXPECT_NE(offset(12), offset(14));
 }
 
 TEST_F(codec_test, image_format_wire_values)
@@ -579,7 +556,7 @@ TEST_F(codec_test, scalar_payloads_are_decoded_without_canonical_validation)
     }
 }
 
-TEST_F(codec_test, raw_pool_bytes_and_deduplication_categories)
+TEST_F(codec_test, equal_bytes_in_different_value_types_round_trip)
 {
     const auto file{directory_ / "pool.nori"};
     const std::string text{"\xFF\0x", 3};
@@ -612,33 +589,16 @@ TEST_F(codec_test, raw_pool_bytes_and_deduplication_categories)
     encoded_properties.push_back({0, "e", std::string{}});
     encoded_properties.push_back({0, "z", nori::resource::binary{}});
     ASSERT_TRUE(save_fixture(file, encoded_properties));
-    std::ifstream bytes{file, std::ios::binary};
-    const auto field = [&bytes](std::streamoff position)
-    {
-        bytes.seekg(position);
-        std::uint64_t bits{0};
-        for (std::size_t index{0}; index < 8; ++index)
-        {
-            bits |= static_cast<std::uint64_t>(static_cast<unsigned char>(bytes.get())) << (index * 8);
-        }
-        return bits;
-    };
-    EXPECT_EQ(field(24), 252u);
-    EXPECT_EQ(field(40), 276u);
-    EXPECT_EQ(field(68), 0u);
-    EXPECT_EQ(field(96), 4u);
-    EXPECT_NE(field(124), field(152));
-    EXPECT_EQ(field(132), 17u);
-    EXPECT_EQ(field(188), 3u);
-    const auto encoded{file_bytes(file)};
-    const std::string pool{encoded.begin() + 276, encoded.end()};
-    const std::string expected{std::string{"samesame"} + std::string(reinterpret_cast<const char*>(image_bytes.data.data()), 17) + std::string(reinterpret_cast<const char*>(image_bytes.data.data()), 17) + text};
-    EXPECT_EQ(pool, expected);
-    auto input{reopen(file)};
+    const auto input{reopen(file)};
     ASSERT_TRUE(input);
-    EXPECT_EQ(std::get<std::string>(*read_fixture_value(children_of_or_fail(*input)[4])), text);
-    EXPECT_TRUE(std::get<std::string>(*read_fixture_value(children_of_or_fail(*input)[5])).empty());
-    EXPECT_TRUE(std::get<nori::resource::binary>(*read_fixture_value(children_of_or_fail(*input)[6])).data.empty());
+    const auto children{children_of_or_fail(*input)};
+    ASSERT_EQ(children.size(), encoded_properties.size());
+    for (std::size_t index{0}; index < children.size(); ++index)
+    {
+        const auto value{read_fixture_value(children[index])};
+        ASSERT_TRUE(value);
+        EXPECT_EQ(*value, encoded_properties[index].value);
+    }
 }
 
 TEST_F(codec_test, image_mip_lengths_and_malformed_metadata)

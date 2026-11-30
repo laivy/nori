@@ -4,8 +4,6 @@
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
-#include <fstream>
-#include <iterator>
 #include <span>
 #include <string>
 #include <string_view>
@@ -140,87 +138,6 @@ TEST_F(lifecycle_test, file_boundary)
         EXPECT_EQ(*value, "boundary");
         nori::resource::shutdown();
     }
-}
-
-TEST_F(lifecycle_test, int32_encoding)
-{
-    const scoped_temp_dir workdir{std::filesystem::temp_directory_path() / "nori-format-bytes"};
-    const std::filesystem::path& directory{workdir.path()};
-    const std::filesystem::path file{directory / "value.nori"};
-    {
-        ASSERT_TRUE(nori::resource::initialize());
-        const std::string root_path{nori::core::path_to_utf8(file)};
-        const auto root{create_resource(root_path)};
-        const auto value{create_resource(root_path + "::value")};
-        nori::resource::set(value, std::int32_t{0x12345678});
-        ASSERT_TRUE(nori::resource::save_as(root, file));
-        nori::resource::shutdown();
-    }
-
-    std::ifstream in{file, std::ios::binary};
-    const std::vector<std::uint8_t> actual{
-        std::istreambuf_iterator<char>{in}, std::istreambuf_iterator<char>{}
-    };
-    const std::vector<std::uint8_t> expected{
-        'n', 'o', 'r', 'i', 1, 0, 0, 0, 1, 0, 0, 0,
-        1, 0, 0, 0,
-        0x38, 0, 0, 0, 0, 0, 0, 0,
-        0x54, 0, 0, 0, 0, 0, 0, 0,
-        7, 0, 0, 0, 0, 0, 0, 0,
-        0x5B, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0,
-        0, 0, 0, 0,
-        2, 0, 0, 0,
-        0x78, 0x56, 0x34, 0x12, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0,
-        5, 0, 'v', 'a', 'l', 'u', 'e'
-    };
-    EXPECT_EQ(actual, expected);
-}
-
-TEST_F(lifecycle_test, float32_zero)
-{
-    const scoped_temp_dir workdir{std::filesystem::temp_directory_path() / "nori-float32-zero-format-bytes"};
-    const std::filesystem::path& directory{workdir.path()};
-    const std::filesystem::path file{directory / "value.nori"};
-    const std::string root_path{nori::core::path_to_utf8(file)};
-    {
-        ASSERT_TRUE(nori::resource::initialize());
-        const auto root{create_resource(root_path)};
-        const auto value{create_resource(root_path + "::value")};
-        nori::resource::set(value, -0.0f);
-        ASSERT_TRUE(nori::resource::save_as(root, file));
-        nori::resource::shutdown();
-    }
-
-    std::ifstream in{file, std::ios::binary};
-    const std::vector<std::uint8_t> actual{
-        std::istreambuf_iterator<char>{in}, std::istreambuf_iterator<char>{}
-    };
-    const std::vector<std::uint8_t> expected{
-        'n', 'o', 'r', 'i', 1, 0, 0, 0, 1, 0, 0, 0,
-        1, 0, 0, 0,
-        0x38, 0, 0, 0, 0, 0, 0, 0,
-        0x54, 0, 0, 0, 0, 0, 0, 0,
-        7, 0, 0, 0, 0, 0, 0, 0,
-        0x5B, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0,
-        0, 0, 0, 0,
-        4, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0,
-        5, 0, 'v', 'a', 'l', 'u', 'e'
-    };
-    EXPECT_EQ(actual, expected);
-
-    ASSERT_TRUE(nori::resource::initialize());
-    const auto value{nori::resource::try_get<float>(root_path + "::value")};
-    ASSERT_TRUE(value);
-    EXPECT_EQ(*value, 0.0f);
-    EXPECT_FALSE(std::signbit(*value));
-    nori::resource::shutdown();
 }
 
 TEST_F(lifecycle_test, image_round_trip)

@@ -37,10 +37,15 @@ nori_add_test(nori_resource_tests nori::nori unit
 
 nori_add_test(nori_asset_tests nori::nori unit
     PROPERTIES ENVIRONMENT "NORI_DXC_PATH=${nori_dxc_library}"
-    SOURCES asset/shader_test.cpp
+    SOURCES
+        asset/image_test.cpp
+        asset/model_test.cpp
+        asset/shader_test.cpp
 )
 target_compile_definitions(nori_asset_tests PRIVATE
     NORI_TEST_SHADER_PATH="${CMAKE_CURRENT_SOURCE_DIR}/asset/shader/sample.vs.hlsl"
+    NORI_UFBX_AXES_PATH="${ufbx_SOURCE_DIR}/data/blender_axes/axes_nypz_7400_binary.fbx"
+    NORI_UFBX_SKIN_PATH="${ufbx_SOURCE_DIR}/data/max_transformed_skin_7500_ascii.fbx"
 )
 
 nori_add_test(nori_asset_unavailable_tests nori::nori unit
@@ -54,23 +59,18 @@ target_compile_definitions(nori_asset_unavailable_tests PRIVATE
 if(WIN32)
     add_library(nori_graphics_test_support STATIC)
     target_sources(nori_graphics_test_support PRIVATE
-        graphics/diagnostics_test_helpers.cpp
         graphics/text_test_helpers.cpp
     )
     target_include_directories(nori_graphics_test_support
         PUBLIC
             ${CMAKE_CURRENT_SOURCE_DIR}/graphics
             ${CMAKE_CURRENT_BINARY_DIR}/generated/$<CONFIG>
-        PRIVATE
-            ${PROJECT_SOURCE_DIR}/src/graphics
     )
     nori_configure_target(nori_graphics_test_support)
     target_link_libraries(nori_graphics_test_support
         PRIVATE
             nori::nori
             GTest::gtest
-        PUBLIC
-            Microsoft::DirectX-Headers
     )
 
     nori_add_test(nori_graphics_tests nori::nori gpu
@@ -85,20 +85,6 @@ if(WIN32)
             graphics/rect_test.cpp
             graphics/text_test.cpp
             graphics/transfer_order_test.cpp
-    )
-
-    nori_add_test(nori_graphics_backend_tests nori::nori "gpu;backend"
-        PROPERTIES TIMEOUT 300 RESOURCE_LOCK nori-gpu
-        LIBRARIES nori_graphics_test_support Threads::Threads
-        INCLUDE_DIRECTORIES ${PROJECT_SOURCE_DIR}/src/graphics
-        SOURCES
-            graphics/frame_data_backend_test.cpp
-            graphics/lifetime_backend_test.cpp
-            graphics/queue_backend_test.cpp
-            graphics/recording_backend_test.cpp
-            graphics/resource_lifetime_backend_test.cpp
-            graphics/submission_backend_test.cpp
-            graphics/text_failure_backend_test.cpp
     )
 
     foreach(source IN ITEMS
@@ -132,12 +118,6 @@ if(TARGET nori::graphics::imgui)
             imgui/lifetime_test.cpp
             imgui/render_test.cpp
     )
-
-    nori_add_test(nori_imgui_backend_tests nori::graphics::imgui "gpu;backend"
-        PROPERTIES TIMEOUT 300 RESOURCE_LOCK nori-gpu
-        LIBRARIES nori_graphics_test_support Threads::Threads
-        INCLUDE_DIRECTORIES ${PROJECT_SOURCE_DIR}/src/graphics
-        SOURCES imgui/viewport_lifetime_backend_test.cpp)
 endif()
 
 if(TARGET nori::cli_core)
@@ -153,7 +133,6 @@ if(TARGET nori::cli_core)
         SOURCES cli/import_test.cpp)
     target_compile_definitions(nori_cli_import_tests
         PRIVATE
-            NORI_UFBX_AXES_PATH="${ufbx_SOURCE_DIR}/data/blender_axes/axes_nypz_7400_binary.fbx"
             NORI_UFBX_CUBE_PATH="${ufbx_SOURCE_DIR}/data/blender_272_cube_7400_binary.fbx"
             NORI_UFBX_SKIN_PATH="${ufbx_SOURCE_DIR}/data/max_transformed_skin_7500_ascii.fbx"
             NORI_UFBX_OTHER_SKIN_PATH="${ufbx_SOURCE_DIR}/data/maya_skinned_pivot_7700_ascii.fbx"

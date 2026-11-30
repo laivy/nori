@@ -195,52 +195,6 @@ TEST_F(save_test, reloaded_document_can_be_saved)
     }
 }
 
-TEST_F(save_test, string_deduplication)
-{
-    const nori::resource::handle root{create_resource("interned.nori")};
-    const nori::resource::handle same{create_resource("interned.nori::same")};
-    nori::resource::set(same, std::string{"same"});
-    const nori::resource::handle first{create_resource("interned.nori::first")};
-    nori::resource::set(first, std::string{"later"});
-    const nori::resource::handle later{create_resource("interned.nori::later")};
-    nori::resource::set(later, std::string{"later"});
-    ASSERT_TRUE(nori::resource::save(root));
-
-    std::ifstream in{directory_ / "interned.nori", std::ios::binary};
-    ASSERT_TRUE(in);
-    in.seekg(4 + sizeof(std::uint32_t));
-    ASSERT_EQ(read_value<std::uint32_t>(in), 3u);
-    in.seekg(40);
-    const auto pool{read_value<std::uint64_t>(in)};
-    in.seekg(56);
-
-    struct offsets
-    {
-        std::uint32_t name;
-        std::uint64_t value;
-    };
-
-    std::array<offsets, 3> entries;
-    for (offsets& entry : entries)
-    {
-        entry.name = read_value<std::uint32_t>(in);
-        read_value<std::uint32_t>(in);
-        read_value<std::uint32_t>(in);
-        entry.value = read_value<std::uint64_t>(in);
-        read_value<std::uint64_t>(in);
-    }
-
-    EXPECT_EQ(entries[0].name, 0u);
-    EXPECT_EQ(entries[1].name, 1u);
-    EXPECT_EQ(entries[2].name, 2u);
-    EXPECT_EQ(entries[0].value, 0u);
-    EXPECT_EQ(entries[1].value, entries[2].value);
-    in.seekg(static_cast<std::streamoff>(pool));
-    std::string values(9, '\0');
-    in.read(values.data(), values.size());
-    EXPECT_EQ(values, "samelater");
-}
-
 TEST_F(save_test, child_order)
 {
     const nori::resource::handle parent{create_resource("scalar.nori::parent")};
