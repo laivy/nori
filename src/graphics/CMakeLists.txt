@@ -144,6 +144,7 @@ target_link_libraries(nori_graphics
     PRIVATE
         "$<BUILD_LOCAL_INTERFACE:Microsoft::DirectX-Headers>"
         "$<BUILD_LOCAL_INTERFACE:Microsoft::DirectX-Guids>$<INSTALL_INTERFACE:nori::directx_guids>"
+        Threads::Threads
         d3d12 dxgi dwrite d2d1 gdi32
 )
 if(nori_enable_imgui)

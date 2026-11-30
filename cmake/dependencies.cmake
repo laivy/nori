@@ -1,6 +1,6 @@
 include_guard(GLOBAL)
 
-if(nori_build_core)
+if(nori_build_resource)
     find_package(Threads REQUIRED)
 endif()
 

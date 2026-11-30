@@ -4,7 +4,6 @@ include(${PROJECT_SOURCE_DIR}/cmake/shaders.cmake)
 if(TARGET nori::core)
     nori_add_test(nori_core_tests nori::core unit
         SOURCES
-            core/application_test.cpp
             core/delegate_test.cpp
             core/encoding_test.cpp
             core/endian_test.cpp
@@ -17,29 +16,12 @@ if(TARGET nori::core)
             core/timer_test.cpp
             core/transform_test.cpp
             core/vector_test.cpp
-            core/windows_application_test.cpp
     )
-    nori_add_test(nori_core_backend_tests nori::core "unit;backend"
-        INCLUDE_DIRECTORIES ${PROJECT_SOURCE_DIR}/src/core
-        SOURCES core/input_backend_test.cpp)
-
-    add_executable(nori_console_test_process)
-    target_sources(nori_console_test_process PRIVATE core/console_test_process.cpp)
-    if(WIN32)
-        target_sources(nori_console_test_process PRIVATE core/console_test_faults.cpp)
-    endif()
-    nori_configure_target(nori_console_test_process)
-    target_link_libraries(nori_console_test_process PRIVATE nori::core)
-
-    nori_add_test(nori_console_tests nori::core integration
-        PROPERTIES TIMEOUT 30
-        SOURCES core/console_application_test.cpp)
-    target_compile_definitions(nori_console_tests PRIVATE NORI_CONSOLE_TEST_PROCESS="$<TARGET_FILE:nori_console_test_process>")
-    add_dependencies(nori_console_tests nori_console_test_process)
 endif()
 
 if(TARGET nori::resource)
     nori_add_test(nori_resource_tests nori::resource unit
+        LIBRARIES Threads::Threads
         SOURCES
             resource/codec_test.cpp
             resource/file_registry_test.cpp
@@ -77,7 +59,7 @@ if(TARGET nori::graphics)
 
     nori_add_test(nori_graphics_tests nori::graphics gpu
         PROPERTIES TIMEOUT 300 RESOURCE_LOCK nori-gpu
-        LIBRARIES nori_graphics_test_support
+        LIBRARIES nori_graphics_test_support Threads::Threads
         SOURCES
             graphics/command_encoder_test.cpp
             graphics/frame_upload_buffer_lifetime_test.cpp
@@ -91,7 +73,7 @@ if(TARGET nori::graphics)
 
     nori_add_test(nori_graphics_backend_tests nori::graphics "gpu;backend"
         PROPERTIES TIMEOUT 300 RESOURCE_LOCK nori-gpu
-        LIBRARIES nori_graphics_test_support
+        LIBRARIES nori_graphics_test_support Threads::Threads
         INCLUDE_DIRECTORIES ${PROJECT_SOURCE_DIR}/src/graphics
         SOURCES
             graphics/frame_data_backend_test.cpp
@@ -137,7 +119,7 @@ if(TARGET nori::graphics::imgui)
 
     nori_add_test(nori_imgui_backend_tests nori::graphics::imgui "gpu;backend"
         PROPERTIES TIMEOUT 300 RESOURCE_LOCK nori-gpu
-        LIBRARIES nori_graphics_test_support
+        LIBRARIES nori_graphics_test_support Threads::Threads
         INCLUDE_DIRECTORIES ${PROJECT_SOURCE_DIR}/src/graphics
         SOURCES imgui/viewport_lifetime_backend_test.cpp)
 endif()

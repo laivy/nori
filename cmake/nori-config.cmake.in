@@ -2,7 +2,9 @@
 
 include(CMakeFindDependencyMacro)
 
-find_dependency(Threads)
+if (@nori_build_resource@)
+    find_dependency(Threads)
+endif ()
 
 include("${CMAKE_CURRENT_LIST_DIR}/nori-targets.cmake")
 

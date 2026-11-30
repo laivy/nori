@@ -42,5 +42,8 @@ target_sources(nori_resource
 )
 
 nori_configure_target(nori_resource)
-target_link_libraries(nori_resource PUBLIC nori::core)
+target_link_libraries(nori_resource
+    PUBLIC nori::core
+    PRIVATE Threads::Threads
+)
 set_target_properties(nori_resource PROPERTIES EXPORT_NAME resource)
