@@ -147,16 +147,18 @@ if(NORI_INSTALL)
 endif()
 
 FetchContent_MakeAvailable(DirectXShaderCompiler)
+set(nori_dxc_runtime_dir "${PROJECT_BINARY_DIR}/dxc-runtime")
 if(WIN32)
-    add_executable(nori_dxc IMPORTED)
-    set_target_properties(nori_dxc PROPERTIES IMPORTED_LOCATION "${directxshadercompiler_SOURCE_DIR}/bin/x64/dxc.exe")
     set(nori_dxc_include_dir "${directxshadercompiler_SOURCE_DIR}/inc")
-    set(nori_dxc_library "${directxshadercompiler_SOURCE_DIR}/bin/x64/dxcompiler.dll")
-    set(nori_dxil_library "${directxshadercompiler_SOURCE_DIR}/bin/x64/dxil.dll")
+    set(nori_dxc_library "${nori_dxc_runtime_dir}/dxcompiler.dll")
+    configure_file("${directxshadercompiler_SOURCE_DIR}/bin/x64/dxcompiler.dll" "${nori_dxc_library}" COPYONLY)
+    configure_file("${directxshadercompiler_SOURCE_DIR}/bin/x64/dxc.exe" "${nori_dxc_runtime_dir}/dxc.exe" COPYONLY)
+    add_executable(nori_dxc IMPORTED)
+    set_target_properties(nori_dxc PROPERTIES IMPORTED_LOCATION "${nori_dxc_runtime_dir}/dxc.exe")
 else()
     set(nori_dxc_include_dir "${directxshadercompiler_SOURCE_DIR}/include/dxc")
-    set(nori_dxc_library "${directxshadercompiler_SOURCE_DIR}/lib/libdxcompiler.so")
-    set(nori_dxil_library "${directxshadercompiler_SOURCE_DIR}/lib/libdxil.so")
+    set(nori_dxc_library "${nori_dxc_runtime_dir}/libdxcompiler.so")
+    configure_file("${directxshadercompiler_SOURCE_DIR}/lib/libdxcompiler.so" "${nori_dxc_library}" COPYONLY)
 endif()
 
 if(NORI_INSTALL)
@@ -221,7 +223,6 @@ function(nori_copy_dxcompiler target)
     add_custom_command(TARGET ${target} POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
             "${nori_dxc_library}"
-            "${nori_dxil_library}"
             $<TARGET_FILE_DIR:${target}>
         VERBATIM
     )

@@ -266,7 +266,6 @@ if(NORI_INSTALL)
         )
         install(FILES
             "${nori_dxc_library}"
-            "${nori_dxil_library}"
             DESTINATION ${CMAKE_INSTALL_BINDIR}
         )
     else()
@@ -275,7 +274,6 @@ if(NORI_INSTALL)
         )
         install(FILES
             "${nori_dxc_library}"
-            "${nori_dxil_library}"
             DESTINATION ${CMAKE_INSTALL_LIBDIR}
         )
     endif()

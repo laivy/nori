@@ -39,9 +39,9 @@ target_link_libraries(game PRIVATE nori::graphics::imgui)
 
 graphics 내부 셰이더는 빌드 시 DXC로 컴파일한다. `nori::asset::cook_shader()`는 호출 시 DXCompiler를 동적으로 로드한다. FBX·이미지 cooking 및 이미 변환된 셰이더를 사용하는 프로그램에는 DXC 동적 라이브러리가 필요하지 않다.
 
-Windows에서는 실행 파일 디렉터리 및 시스템 디렉터리에서 `dxcompiler.dll`을 찾고, Linux에서는 동적 로더의 라이브러리 검색 경로에서 `libdxcompiler.so`를 찾는다. `NORI_DXC_PATH` 환경 변수에 DXCompiler 파일의 절대 경로를 지정하면 해당 파일만 시도한다. 필요한 `dxil.dll` 또는 `libdxil.so`도 배포해야 한다. 로드 실패 시 `error_code::unsupported_platform` 및 진단 문자열을 반환한다.
+Windows에서는 실행 파일 디렉터리 및 시스템 디렉터리에서 `dxcompiler.dll`을 찾고, Linux에서는 동적 로더의 라이브러리 검색 경로에서 `libdxcompiler.so`를 찾는다. `NORI_DXC_PATH` 환경 변수에 DXCompiler 파일의 절대 경로를 지정하면 해당 파일만 시도한다. 고정된 DXC 버전은 내부 validator를 사용하므로 별도의 `dxil.dll` 또는 `libdxil.so`는 배포하지 않는다. 로드 실패 시 `error_code::unsupported_platform` 및 진단 문자열을 반환한다.
 
-설치 패키지는 DXC를 Windows의 `bin`, Linux의 `lib`에 함께 제공한다. 일반 게임 배포 시 DXC 파일을 제외할 수 있다. 설치된 CLI는 패키지 내 라이브러리를 사용할 수 있도록 구성한다.
+설치 패키지는 `dxcompiler.dll`을 Windows의 `bin`, `libdxcompiler.so`를 Linux의 `lib`에 제공한다. 일반 게임 배포 시 DXC 파일을 제외할 수 있다. 설치된 CLI는 패키지 내 라이브러리를 사용할 수 있도록 구성한다.
 
 ## 수학 API
 
