@@ -71,4 +71,4 @@ TEST(vector_test, zero_normalization)
     EXPECT_EQ(normalize(nori::core::vec3{}), nori::core::vec3{});
     EXPECT_EQ(normalize(nori::core::vec4{}), nori::core::vec4{});
 }
-} // namespace
+}

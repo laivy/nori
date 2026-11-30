@@ -116,4 +116,4 @@ TEST(quaternion_test, euler_round_trip)
         expect_same_rotation(quat{to_euler(locked)}, locked);
     }
 }
-} // namespace
+}

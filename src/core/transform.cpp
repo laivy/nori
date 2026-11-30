@@ -11,7 +11,7 @@ nori::core::vec3 quotient(nori::core::vec3 a, nori::core::vec3 b)
 {
     return {a.x / b.x, a.y / b.y, a.z / b.z};
 }
-} // namespace
+}
 
 namespace nori::core
 {
@@ -46,4 +46,4 @@ mat4 to_mat4(const transform& pose)
         pose.position.x, pose.position.y, pose.position.z, 1.0f
     };
 }
-} // namespace nori::core
+}

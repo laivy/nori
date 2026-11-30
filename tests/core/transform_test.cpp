@@ -30,4 +30,4 @@ TEST(transform_test, relative_round_trip)
     EXPECT_NEAR(relative.rotation.w, child.rotation.w, 0.0001f);
     EXPECT_NEAR(relative.scale.x, child.scale.x, 0.0001f);
 }
-} // namespace
+}

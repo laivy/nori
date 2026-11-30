@@ -24,7 +24,7 @@ namespace
 {
 constexpr std::uint32_t missing_index{std::numeric_limits<std::uint32_t>::max()};
 constexpr std::uint32_t format_version{1};
-constexpr std::size_t transform_size{10 * sizeof(float)}; // struct nori::resource::model::transform
+constexpr std::size_t transform_size{10 * sizeof(float)}; // 위치 3개·회전 4개·스케일 3개의 실수 성분
 
 class model_reader
 {
@@ -337,7 +337,7 @@ result<void> read_children(nori::resource::handle parent, std::string_view categ
     }
     return {};
 }
-} // namespace
+}
 
 result<model> read_model(handle target)
 {
@@ -399,4 +399,4 @@ result<model> read_model(handle target)
     }
     return value;
 }
-} // namespace nori::resource
+}

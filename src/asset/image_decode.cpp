@@ -364,7 +364,7 @@ nori::resource::image copy_image(const DirectX::ScratchImage& source, const nori
     }
     return result;
 }
-} // namespace
+}
 
 namespace nori::asset
 {
@@ -408,4 +408,4 @@ result<resource::image> decode_image(const std::span<const std::byte> data, cons
     }
     return copy_image(*compressed, format);
 }
-} // namespace nori::asset
+}

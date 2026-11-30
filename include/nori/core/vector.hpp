@@ -285,8 +285,8 @@ constexpr vec4& vec4::operator/=(float rhs) noexcept
 [[nodiscard]] float length(vec3 value) noexcept;
 [[nodiscard]] float length(vec4 value) noexcept;
 
-// Zero vectors normalize to zero
+// 영 벡터 정규화 시 영 벡터 반환
 [[nodiscard]] vec2 normalize(vec2 value) noexcept;
 [[nodiscard]] vec3 normalize(vec3 value) noexcept;
 [[nodiscard]] vec4 normalize(vec4 value) noexcept;
-} // namespace nori::core
+}

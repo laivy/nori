@@ -14,7 +14,7 @@ nori::core::quat blend(nori::core::quat from, nori::core::quat to, float a, floa
         a * from.w + b * to.w
     };
 }
-} // namespace
+}
 
 namespace nori::core
 {
@@ -156,4 +156,4 @@ vec3 to_euler(quat value) noexcept
     }
     return {std::atan2(rotation.m23, rotation.m33), y, std::atan2(rotation.m12, rotation.m11)};
 }
-} // namespace nori::core
+}

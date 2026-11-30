@@ -99,4 +99,4 @@ inline constexpr mat4 mat4::identity{
         lhs.m41 * rhs.m14 + lhs.m42 * rhs.m24 + lhs.m43 * rhs.m34 + lhs.m44 * rhs.m44,
     };
 }
-} // namespace nori::core
+}

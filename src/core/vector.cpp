@@ -36,4 +36,4 @@ vec4 normalize(vec4 value) noexcept
     const float len{length(value)};
     return len == 0.0f ? vec4{} : value / len;
 }
-} // namespace nori::core
+}

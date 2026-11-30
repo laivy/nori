@@ -8,11 +8,11 @@ struct quat
 {
     constexpr quat() noexcept;
     constexpr quat(float x, float y, float z, float w) noexcept;
-    // axis must be a unit vector
+    // 단위 벡터인 회전축 입력
     quat(vec3 axis, float radians) noexcept;
-    // Extrinsic X, Y, Z rotations in radians
+    // 라디안 단위의 고정축 X → Y → Z 회전
     explicit quat(vec3 euler_angles) noexcept;
-    // from and to must be unit vectors; antiparallel directions use an arbitrary perpendicular axis
+    // 단위 방향 벡터 입력, 반대 방향인 경우 임의의 수직축 사용
     quat(vec3 from, vec3 to) noexcept;
 
     constexpr bool operator==(const quat&) const noexcept = default;
@@ -48,7 +48,7 @@ inline constexpr quat quat::identity{};
 }
 
 [[nodiscard]] float length(quat value) noexcept;
-// value must be nonzero
+// 영 쿼터니언이 아닌 값 입력
 [[nodiscard]] quat normalize(quat value) noexcept;
 
 [[nodiscard]] constexpr quat conjugate(quat value) noexcept
@@ -56,7 +56,7 @@ inline constexpr quat quat::identity{};
     return {-value.x, -value.y, -value.z, value.w};
 }
 
-// value must be nonzero
+// 영 쿼터니언이 아닌 값 입력
 [[nodiscard]] quat inverse(quat value) noexcept;
 
 [[nodiscard]] constexpr quat operator-(quat value) noexcept
@@ -64,7 +64,7 @@ inline constexpr quat quat::identity{};
     return {-value.x, -value.y, -value.z, -value.w};
 }
 
-// Hamilton product; for rotations, rhs is applied before lhs
+// 해밀턴 곱, 회전 합성 시 우측 회전 우선 적용
 [[nodiscard]] constexpr quat operator*(quat lhs, quat rhs) noexcept
 {
     const vec3 a{lhs.x, lhs.y, lhs.z};
@@ -73,22 +73,22 @@ inline constexpr quat quat::identity{};
     return {v.x, v.y, v.z, lhs.w * rhs.w - dot(a, b)};
 }
 
-// rotation must be a unit quaternion
+// 단위 쿼터니언 입력
 [[nodiscard]] vec3 rotate(quat rotation, vec3 value) noexcept;
 
-// from and to must be unit quaternions, t in [0, 1]; shortest path
+// 단위 쿼터니언과 [0, 1] 범위의 t 입력, 최단 경로 보간
 [[nodiscard]] quat nlerp(quat from, quat to, float t) noexcept;
 [[nodiscard]] quat slerp(quat from, quat to, float t) noexcept;
 
-// value must be a unit quaternion; the identity axis is +X
+// 단위 쿼터니언 입력, 허수부가 0인 경우 +X축 반환
 [[nodiscard]] vec3 axis(quat value) noexcept;
-// value must be a unit quaternion; angle in [0, 2*pi]
+// 단위 쿼터니언 입력, [0, 2π] 범위의 라디안 각도 반환
 [[nodiscard]] float angle(quat value) noexcept;
 
-// value must be a unit quaternion
+// 단위 쿼터니언 입력
 [[nodiscard]] mat4 to_mat4(quat value) noexcept;
-// value must be a pure proper rotation matrix in the row-vector convention
+// 행 벡터 규약의 순수 회전 행렬 입력
 [[nodiscard]] quat to_quat(const mat4& value) noexcept;
-// value must be a unit quaternion; extrinsic X, Y, Z in radians; Z is zero at gimbal lock
+// 단위 쿼터니언 입력, 라디안 단위의 고정축 X → Y → Z 회전, 짐벌 락에서 Z축 각도 0으로 고정
 [[nodiscard]] vec3 to_euler(quat value) noexcept;
-} // namespace nori::core
+}

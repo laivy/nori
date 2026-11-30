@@ -51,4 +51,4 @@ TEST(matrix_test, row_major)
     static_assert(point * (translation * scale) == point * translation * scale);
     static_assert(transpose(transpose(translation)) == translation);
 }
-} // namespace
+}
