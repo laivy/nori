@@ -100,19 +100,21 @@ inline constexpr mat4 mat4::identity{
     };
 }
 
+// 중간 연산과 결과가 float로 표현 가능한 범위의 유한한 행렬 입력
 [[nodiscard]] constexpr float determinant(const mat4& value) noexcept
 {
-    const auto minor = [](double a, double b, double c, double d, double e, double f, double g, double h, double i)
+    const auto minor = [](float a, float b, float c, float d, float e, float f, float g, float h, float i)
     {
         return a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g);
     };
-    return static_cast<float>(value.m11 * minor(value.m22, value.m23, value.m24, value.m32, value.m33, value.m34, value.m42, value.m43, value.m44)
+    return value.m11 * minor(value.m22, value.m23, value.m24, value.m32, value.m33, value.m34, value.m42, value.m43, value.m44)
         - value.m12 * minor(value.m21, value.m23, value.m24, value.m31, value.m33, value.m34, value.m41, value.m43, value.m44)
         + value.m13 * minor(value.m21, value.m22, value.m24, value.m31, value.m32, value.m34, value.m41, value.m42, value.m44)
-        - value.m14 * minor(value.m21, value.m22, value.m23, value.m31, value.m32, value.m33, value.m41, value.m42, value.m43));
+        - value.m14 * minor(value.m21, value.m22, value.m23, value.m31, value.m32, value.m33, value.m41, value.m42, value.m43);
 }
 
-// 가역 행렬 입력, 역행렬의 각 성분은 float로 표현 가능한 범위
+// 유한한 가역 행렬 입력, 중간 연산 및 역행렬 성분은 float 표현 범위
+// 단정밀도에서 수치적으로 가역인 행렬
 [[nodiscard]] mat4 inverse(const mat4& value) noexcept;
 
 [[nodiscard]] constexpr mat4 translation_matrix(vec3 position) noexcept
@@ -131,17 +133,20 @@ inline constexpr mat4 mat4::identity{
             0.0f, 0.0f, 0.0f, 1.0f};
 }
 
-// Left-handed, 영 벡터가 아닌 비평행 시선 및 up 입력
+// Left-handed, 유한한 벡터 입력, eye와 target은 서로 다르며 차이는 float로 표현 가능한 범위
+// 시선과 up은 영 벡터가 아니며 정규화한 벡터의 외적은 영 벡터가 아닌 값
 [[nodiscard]] mat4 look_at(vec3 eye, vec3 target, vec3 up) noexcept;
+// Left-handed, 유한하고 영 벡터가 아닌 direction 및 up 입력
+// 정규화한 두 벡터의 외적은 영 벡터가 아닌 값
 [[nodiscard]] mat4 look_to(vec3 eye, vec3 direction, vec3 up) noexcept;
 
 // Left-handed, 깊이 [0, 1], near_z와 far_z는 서로 다른 유한한 값
-// 원근 투영은 양수 near_z/far_z, 0 < fov_y < pi, 양수 aspect_ratio 입력
+// 모든 원근 투영 함수는 양수 near_z/far_z 입력, fov_y는 (0, pi), aspect_ratio는 유한한 양수
 [[nodiscard]] mat4 perspective_fov(float fov_y, float aspect_ratio, float near_z, float far_z) noexcept;
-// 양수 width/height 입력, 원근 투영의 크기는 near_z 평면 기준
+// 유한한 양수 width/height 입력, 원근 투영의 크기는 near_z 평면 기준
 [[nodiscard]] mat4 perspective(float width, float height, float near_z, float far_z) noexcept;
 [[nodiscard]] mat4 orthographic(float width, float height, float near_z, float far_z) noexcept;
-// left < right, bottom < top, 원근 투영의 경계는 near_z 평면 기준
+// 유한한 경계 입력, left < right, bottom < top, 원근 투영의 경계는 near_z 평면 기준
 [[nodiscard]] mat4 perspective_off_center(float left, float right, float bottom, float top, float near_z, float far_z) noexcept;
 [[nodiscard]] mat4 orthographic_off_center(float left, float right, float bottom, float top, float near_z, float far_z) noexcept;
 
@@ -152,6 +157,7 @@ inline constexpr mat4 mat4::identity{
     return {result.x, result.y, result.z};
 }
 
+// Affine 행렬 입력
 [[nodiscard]] constexpr vec3 transform_direction(vec3 value, const mat4& matrix) noexcept
 {
     const vec4 result{vec4{value.x, value.y, value.z, 0.0f} * matrix};
@@ -165,6 +171,6 @@ inline constexpr mat4 mat4::identity{
     return vec3{result.x, result.y, result.z} / result.w;
 }
 
-// 가역 affine 행렬의 역전치 선형 변환, 정규화하지 않음
+// inverse의 사전 조건을 만족하는 affine 행렬의 역전치 선형 변환, 정규화하지 않음
 [[nodiscard]] vec3 transform_normal(vec3 value, const mat4& matrix) noexcept;
 }

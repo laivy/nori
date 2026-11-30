@@ -6,8 +6,19 @@
 
 #include <nori/math/transform.hpp>
 
+#include "math_test_helpers.hpp"
+
 namespace
 {
+using nori::math::mat4;
+using nori::math::quat;
+using nori::math::transform;
+using nori::math::vec3;
+
+using nori::math::test::tolerance;
+using nori::math::test::expect_vector_near;
+using nori::math::test::expect_matrix_near;
+
 TEST(transform_test, identity)
 {
     const auto matrix{nori::math::to_mat4(nori::math::transform::identity)};
@@ -33,34 +44,6 @@ TEST(transform_test, relative_round_trip)
     EXPECT_NEAR(relative.position.z, child.position.z, 0.0001f);
     EXPECT_NEAR(relative.rotation.w, child.rotation.w, 0.0001f);
     EXPECT_NEAR(relative.scale.x, child.scale.x, 0.0001f);
-}
-
-using nori::math::mat4;
-using nori::math::quat;
-using nori::math::transform;
-using nori::math::vec3;
-using nori::math::vec4;
-
-constexpr float tolerance{0.0001f};
-
-void expect_vector_near(vec3 actual, vec3 expected)
-{
-    EXPECT_NEAR(actual.x, expected.x, tolerance);
-    EXPECT_NEAR(actual.y, expected.y, tolerance);
-    EXPECT_NEAR(actual.z, expected.z, tolerance);
-}
-
-void expect_matrix_near(const mat4& actual, const mat4& expected)
-{
-    for (const vec4 axis : {vec4{1.0f, 0.0f, 0.0f, 0.0f}, vec4{0.0f, 1.0f, 0.0f, 0.0f}, vec4{0.0f, 0.0f, 1.0f, 0.0f}, vec4{0.0f, 0.0f, 0.0f, 1.0f}})
-    {
-        const vec4 lhs{axis * actual};
-        const vec4 rhs{axis * expected};
-        EXPECT_NEAR(lhs.x, rhs.x, tolerance);
-        EXPECT_NEAR(lhs.y, rhs.y, tolerance);
-        EXPECT_NEAR(lhs.z, rhs.z, tolerance);
-        EXPECT_NEAR(lhs.w, rhs.w, tolerance);
-    }
 }
 
 TEST(transform_test, interpolation)
@@ -109,9 +92,11 @@ TEST(transform_test, decomposition)
             }
         }
     }
-    const auto tiny{nori::math::to_transform(nori::math::scale_matrix({1.0e-20f, 2.0f, 3.0f}))};
-    ASSERT_TRUE(tiny);
-    EXPECT_FLOAT_EQ(tiny->scale.x, 1.0e-20f);
+    const auto scaled{nori::math::to_transform(nori::math::scale_matrix({1.0e-20f, 1.0e20f, 3.0f}))};
+    ASSERT_TRUE(scaled);
+    EXPECT_FLOAT_EQ(scaled->scale.x, 1.0e-20f);
+    EXPECT_FLOAT_EQ(scaled->scale.y, 1.0e20f);
+    EXPECT_FLOAT_EQ(scaled->scale.z, 3.0f);
 }
 
 TEST(transform_test, decomposition_rejects_non_trs)
@@ -127,5 +112,9 @@ TEST(transform_test, decomposition_rejects_non_trs)
     nonfinite = mat4::identity;
     nonfinite.m41 = std::numeric_limits<float>::quiet_NaN();
     EXPECT_FALSE(nori::math::to_transform(nonfinite));
+    auto unrepresentable{mat4::identity};
+    unrepresentable.m11 = std::numeric_limits<float>::max();
+    unrepresentable.m12 = std::numeric_limits<float>::max();
+    EXPECT_FALSE(nori::math::to_transform(unrepresentable));
 }
 }

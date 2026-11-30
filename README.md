@@ -49,7 +49,7 @@ Windows에서는 실행 파일 디렉터리 및 시스템 디렉터리에서 `dx
 
 - `nori::math::length(v)`, `nori::math::length_squared(v)`, `nori::math::normalize(v)`, `nori::math::dot(a, b)`, `nori::math::cross(a, b)`
 - 벡터의 곱셈·나눗셈은 성분별 연산이며 `distance`, `distance_squared`, `lerp`, `min`, `max`, `clamp`, `abs`는 `vec2`, `vec3`, `vec4`에 제공한다. `reflect`, `project`는 `vec2`, `vec3`에 제공한다.
-- `determinant(m)`, `inverse(m)`: 일반 4×4 행렬 연산. 역행렬은 가역 행렬을 입력받는다.
+- `determinant(m)`, `inverse(m)`: 일반 4×4 행렬 연산. 유한한 행렬을 입력받으며 중간 연산과 결과는 `float` 표현 범위여야 한다. 역행렬은 단정밀도에서 수치적으로 가역인 행렬을 입력받는다.
 - `translation_matrix`, `scale_matrix`, `look_at`, `look_to`: 변환·뷰 행렬 생성
 - `perspective_fov`, `perspective`, `perspective_off_center`, `orthographic`, `orthographic_off_center`: 투영 행렬 생성
 - `transform_point`, `transform_direction`, `project_point`, `transform_normal`: 위치, 방향, 원근 나눗셈, 법선 변환
@@ -66,7 +66,7 @@ Windows에서는 실행 파일 디렉터리 및 시스템 디렉터리에서 `dx
 
 `transform_point`와 `transform_direction`은 affine 행렬 또는 TRS를 입력받으며 원근 나눗셈은 `project_point`에서만 수행한다. `transform_normal`은 가역 affine 행렬의 선형 성분에 역전치를 적용하며 결과를 정규화하지 않는다.
 
-`to_transform`은 유한한 affine 행렬만 지원하며 영 스케일, 전단 및 원근 성분을 거절한다. 정규화한 회전 기저의 직교성 및 재구성 성분별 오차 허용치는 1e-5이다. 음의 determinant는 X축 스케일에 부호를 배정하므로 원본 TRS가 유일하게 복원되는 것은 아니다.
+`to_transform`은 유한한 affine 행렬만 지원하며 영 스케일, `float` 범위를 벗어나는 스케일, 전단 및 원근 성분을 거절한다. 정규화한 회전 기저의 축 간 내적 절댓값 및 재구성한 회전 기저와의 성분별 절대 오차 허용치는 1e-5이다. 음의 determinant는 X축 스케일에 부호를 배정하므로 원본 TRS가 유일하게 복원되는 것은 아니다.
 
 ## 요구 사항
 

@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <cmath>
 
 #include <nori/math/vector.hpp>
@@ -21,20 +22,35 @@ float length(vec4 value) noexcept
 
 vec2 normalize(vec2 value) noexcept
 {
-    const float len{length(value)};
-    return len == 0.0f ? vec2{} : value / len;
+    const float magnitude{std::max(std::abs(value.x), std::abs(value.y))};
+    if (magnitude == 0.0f)
+    {
+        return {};
+    }
+    const vec2 scaled{value / magnitude};
+    return scaled / length(scaled);
 }
 
 vec3 normalize(vec3 value) noexcept
 {
-    const float len{length(value)};
-    return len == 0.0f ? vec3{} : value / len;
+    const float magnitude{std::max({std::abs(value.x), std::abs(value.y), std::abs(value.z)})};
+    if (magnitude == 0.0f)
+    {
+        return {};
+    }
+    const vec3 scaled{value / magnitude};
+    return scaled / length(scaled);
 }
 
 vec4 normalize(vec4 value) noexcept
 {
-    const float len{length(value)};
-    return len == 0.0f ? vec4{} : value / len;
+    const float magnitude{std::max({std::abs(value.x), std::abs(value.y), std::abs(value.z), std::abs(value.w)})};
+    if (magnitude == 0.0f)
+    {
+        return {};
+    }
+    const vec4 scaled{value / magnitude};
+    return scaled / length(scaled);
 }
 
 float distance(vec2 lhs, vec2 rhs) noexcept

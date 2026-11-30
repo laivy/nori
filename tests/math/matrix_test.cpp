@@ -1,11 +1,21 @@
+#include <limits>
 #include <numbers>
 
 #include <gtest/gtest.h>
 
 #include <nori/math/matrix.hpp>
 
+#include "math_test_helpers.hpp"
+
 namespace
 {
+using nori::math::mat4;
+using nori::math::vec3;
+
+using nori::math::test::tolerance;
+using nori::math::test::expect_vector_near;
+using nori::math::test::expect_matrix_near;
+
 TEST(matrix_test, row_major)
 {
     constexpr nori::math::mat4 translation{
@@ -54,32 +64,6 @@ TEST(matrix_test, row_major)
     static_assert(nori::math::transpose(nori::math::transpose(translation)) == translation);
 }
 
-using nori::math::mat4;
-using nori::math::vec3;
-using nori::math::vec4;
-
-constexpr float tolerance{0.0001f};
-
-void expect_vector_near(vec3 actual, vec3 expected)
-{
-    EXPECT_NEAR(actual.x, expected.x, tolerance);
-    EXPECT_NEAR(actual.y, expected.y, tolerance);
-    EXPECT_NEAR(actual.z, expected.z, tolerance);
-}
-
-void expect_identity(const mat4& value)
-{
-    const vec4 basis[]{vec4{1.0f, 0.0f, 0.0f, 0.0f}, vec4{0.0f, 1.0f, 0.0f, 0.0f}, vec4{0.0f, 0.0f, 1.0f, 0.0f}, vec4{0.0f, 0.0f, 0.0f, 1.0f}};
-    for (const vec4 axis : basis)
-    {
-        const vec4 actual{axis * value};
-        EXPECT_NEAR(actual.x, axis.x, tolerance);
-        EXPECT_NEAR(actual.y, axis.y, tolerance);
-        EXPECT_NEAR(actual.z, axis.z, tolerance);
-        EXPECT_NEAR(actual.w, axis.w, tolerance);
-    }
-}
-
 TEST(matrix_test, determinant_and_inverse)
 {
     constexpr mat4 general{
@@ -92,10 +76,13 @@ TEST(matrix_test, determinant_and_inverse)
     static_assert(nori::math::determinant(mat4{}) == 0.0f);
     static_assert(nori::math::determinant(general) == 7.0f);
     const auto inverted{nori::math::inverse(general)};
-    expect_identity(general * inverted);
-    expect_identity(inverted * general);
+    expect_matrix_near(general * inverted, mat4::identity);
+    expect_matrix_near(inverted * general, mat4::identity);
     const auto projection{nori::math::perspective_fov(1.0f, 1.5f, 0.1f, 100.0f)};
-    expect_identity(projection * nori::math::inverse(projection));
+    expect_matrix_near(projection * nori::math::inverse(projection), mat4::identity);
+    const mat4 scaled{nori::math::scale_matrix({1.0e15f, 1.0e-15f, 2.0f})};
+    EXPECT_FLOAT_EQ(nori::math::determinant(scaled), 2.0f);
+    expect_matrix_near(scaled * nori::math::inverse(scaled), mat4::identity);
 }
 
 TEST(matrix_test, affine_transform)
@@ -123,6 +110,17 @@ TEST(matrix_test, view)
     expect_vector_near(nori::math::transform_point(eye + direction, view), {0.0f, 0.0f, 2.0f});
     expect_vector_near(nori::math::transform_direction(up, view), {0.0f, 3.0f, 0.0f});
     expect_vector_near(nori::math::transform_direction({0.0f, 0.0f, -1.0f}, view), {1.0f, 0.0f, 0.0f});
+}
+
+TEST(matrix_test, view_extreme_directions)
+{
+    for (const float magnitude : {std::numeric_limits<float>::max(), std::numeric_limits<float>::min(), std::numeric_limits<float>::denorm_min()})
+    {
+        const mat4 view{nori::math::look_to({}, {0.0f, 0.0f, magnitude}, {0.0f, magnitude, 0.0f})};
+        expect_matrix_near(view, mat4::identity);
+    }
+    const mat4 nearly_parallel{nori::math::look_to({}, {0.0f, 0.0f, 1.0f}, {0.0f, std::numeric_limits<float>::denorm_min(), 1.0f})};
+    expect_matrix_near(nearly_parallel, mat4::identity);
 }
 
 TEST(matrix_test, perspective_projection)

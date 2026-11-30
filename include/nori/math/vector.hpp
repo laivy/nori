@@ -12,6 +12,7 @@ struct vec2
     constexpr vec2& operator*=(float rhs) noexcept;
     constexpr vec2& operator*=(vec2 rhs) noexcept;
     constexpr vec2& operator/=(float rhs) noexcept;
+    // 분모의 모든 성분이 0이 아닌 값
     constexpr vec2& operator/=(vec2 rhs) noexcept;
 
     float x;
@@ -26,6 +27,7 @@ struct vec3
     constexpr vec3& operator*=(float rhs) noexcept;
     constexpr vec3& operator*=(vec3 rhs) noexcept;
     constexpr vec3& operator/=(float rhs) noexcept;
+    // 분모의 모든 성분이 0이 아닌 값
     constexpr vec3& operator/=(vec3 rhs) noexcept;
 
     float x;
@@ -41,6 +43,7 @@ struct vec4
     constexpr vec4& operator*=(float rhs) noexcept;
     constexpr vec4& operator*=(vec4 rhs) noexcept;
     constexpr vec4& operator/=(float rhs) noexcept;
+    // 분모의 모든 성분이 0이 아닌 값
     constexpr vec4& operator/=(vec4 rhs) noexcept;
 
     float x;
@@ -372,7 +375,7 @@ constexpr vec4& vec4::operator/=(vec4 rhs) noexcept
 [[nodiscard]] float length(vec3 value) noexcept;
 [[nodiscard]] float length(vec4 value) noexcept;
 
-// 영 벡터 정규화 시 영 벡터 반환
+// 유한한 벡터 입력, 영 벡터 정규화 시 영 벡터 반환
 [[nodiscard]] vec2 normalize(vec2 value) noexcept;
 [[nodiscard]] vec3 normalize(vec3 value) noexcept;
 [[nodiscard]] vec4 normalize(vec4 value) noexcept;
@@ -396,6 +399,7 @@ constexpr vec4& vec4::operator/=(vec4 rhs) noexcept
 [[nodiscard]] float distance(vec3 lhs, vec3 rhs) noexcept;
 [[nodiscard]] float distance(vec4 lhs, vec4 rhs) noexcept;
 
+// 외삽 허용, t를 제한하지 않음
 [[nodiscard]] constexpr vec2 lerp(vec2 from, vec2 to, float t) noexcept
 {
     return {std::lerp(from.x, to.x, t), std::lerp(from.y, to.y, t)};
@@ -483,14 +487,20 @@ constexpr vec4& vec4::operator/=(vec4 rhs) noexcept
     return incident - normal * (2.0f * dot(incident, normal));
 }
 
-// 영 벡터가 아닌 방향 입력
+// 유한한 벡터 및 영 벡터가 아닌 방향 입력, 중간 연산과 결과는 float 표현 범위
 [[nodiscard]] constexpr vec2 project(vec2 value, vec2 direction) noexcept
 {
-    return direction * (dot(value, direction) / length_squared(direction));
+    const float magnitude{std::max(std::abs(direction.x), std::abs(direction.y))};
+    const vec2 scaled{direction / magnitude};
+    const float factor{dot(value, scaled / length_squared(scaled))};
+    return scaled * factor;
 }
 
 [[nodiscard]] constexpr vec3 project(vec3 value, vec3 direction) noexcept
 {
-    return direction * (dot(value, direction) / length_squared(direction));
+    const float magnitude{std::max({std::abs(direction.x), std::abs(direction.y), std::abs(direction.z)})};
+    const vec3 scaled{direction / magnitude};
+    const float factor{dot(value, scaled / length_squared(scaled))};
+    return scaled * factor;
 }
 }

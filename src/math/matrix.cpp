@@ -7,11 +7,11 @@ namespace nori::math
 {
 mat4 inverse(const mat4& value) noexcept
 {
-    double rows[4][8]{
-        {value.m11, value.m12, value.m13, value.m14, 1.0, 0.0, 0.0, 0.0},
-        {value.m21, value.m22, value.m23, value.m24, 0.0, 1.0, 0.0, 0.0},
-        {value.m31, value.m32, value.m33, value.m34, 0.0, 0.0, 1.0, 0.0},
-        {value.m41, value.m42, value.m43, value.m44, 0.0, 0.0, 0.0, 1.0}
+    float rows[4][8]{
+        {value.m11, value.m12, value.m13, value.m14, 1.0f, 0.0f, 0.0f, 0.0f},
+        {value.m21, value.m22, value.m23, value.m24, 0.0f, 1.0f, 0.0f, 0.0f},
+        {value.m31, value.m32, value.m33, value.m34, 0.0f, 0.0f, 1.0f, 0.0f},
+        {value.m41, value.m42, value.m43, value.m44, 0.0f, 0.0f, 0.0f, 1.0f}
     };
     for (int i{0}; i < 4; ++i)
     {
@@ -24,8 +24,8 @@ mat4 inverse(const mat4& value) noexcept
             }
         }
         std::swap(rows[i], rows[pivot]);
-        const double divisor{rows[i][i]};
-        for (double& component : rows[i])
+        const float divisor{rows[i][i]};
+        for (float& component : rows[i])
         {
             component /= divisor;
         }
@@ -35,7 +35,7 @@ mat4 inverse(const mat4& value) noexcept
             {
                 continue;
             }
-            const double factor{rows[j][i]};
+            const float factor{rows[j][i]};
             for (int k{0}; k < 8; ++k)
             {
                 rows[j][k] -= factor * rows[i][k];
@@ -43,10 +43,10 @@ mat4 inverse(const mat4& value) noexcept
         }
     }
     return {
-        static_cast<float>(rows[0][4]), static_cast<float>(rows[0][5]), static_cast<float>(rows[0][6]), static_cast<float>(rows[0][7]),
-        static_cast<float>(rows[1][4]), static_cast<float>(rows[1][5]), static_cast<float>(rows[1][6]), static_cast<float>(rows[1][7]),
-        static_cast<float>(rows[2][4]), static_cast<float>(rows[2][5]), static_cast<float>(rows[2][6]), static_cast<float>(rows[2][7]),
-        static_cast<float>(rows[3][4]), static_cast<float>(rows[3][5]), static_cast<float>(rows[3][6]), static_cast<float>(rows[3][7])
+        rows[0][4], rows[0][5], rows[0][6], rows[0][7],
+        rows[1][4], rows[1][5], rows[1][6], rows[1][7],
+        rows[2][4], rows[2][5], rows[2][6], rows[2][7],
+        rows[3][4], rows[3][5], rows[3][6], rows[3][7]
     };
 }
 
@@ -58,7 +58,7 @@ mat4 look_at(vec3 eye, vec3 target, vec3 up) noexcept
 mat4 look_to(vec3 eye, vec3 direction, vec3 up) noexcept
 {
     const vec3 z{normalize(direction)};
-    const vec3 x{normalize(cross(up, z))};
+    const vec3 x{normalize(cross(normalize(up), z))};
     const vec3 y{cross(z, x)};
     return {
         x.x, y.x, z.x, 0.0f,

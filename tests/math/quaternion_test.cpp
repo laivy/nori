@@ -5,6 +5,8 @@
 
 #include <nori/math/quaternion.hpp>
 
+#include "math_test_helpers.hpp"
+
 namespace
 {
 using nori::math::mat4;
@@ -12,15 +14,9 @@ using nori::math::quat;
 using nori::math::vec3;
 using nori::math::vec4;
 
-constexpr float tolerance{0.0001f};
+using nori::math::test::tolerance;
+using nori::math::test::expect_vector_near;
 constexpr float half_pi{std::numbers::pi_v<float> * 0.5f};
-
-void expect_vector_near(vec3 actual, vec3 expected)
-{
-    EXPECT_NEAR(actual.x, expected.x, tolerance);
-    EXPECT_NEAR(actual.y, expected.y, tolerance);
-    EXPECT_NEAR(actual.z, expected.z, tolerance);
-}
 
 void expect_same_rotation(quat actual, quat expected)
 {

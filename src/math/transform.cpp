@@ -1,5 +1,4 @@
 #include <cmath>
-#include <limits>
 
 #include <nori/math/transform.hpp>
 
@@ -8,7 +7,7 @@ namespace nori::math
 transform compose_transform(const transform& parent, const transform& relative)
 {
     return {
-        parent.position + rotate(parent.rotation, parent.scale * relative.position),
+        transform_point(relative.position, parent),
         parent.rotation * relative.rotation,
         parent.scale * relative.scale
     };
@@ -59,21 +58,21 @@ std::optional<transform> to_transform(const mat4& value) noexcept
     {
         return std::nullopt;
     }
-    const double sx{std::hypot(static_cast<double>(value.m11), static_cast<double>(value.m12), static_cast<double>(value.m13))};
-    const double sy{std::hypot(static_cast<double>(value.m21), static_cast<double>(value.m22), static_cast<double>(value.m23))};
-    const double sz{std::hypot(static_cast<double>(value.m31), static_cast<double>(value.m32), static_cast<double>(value.m33))};
-    const auto valid_scale = [](double component)
+    const vec3 row_x{value.m11, value.m12, value.m13};
+    const vec3 row_y{value.m21, value.m22, value.m23};
+    const vec3 row_z{value.m31, value.m32, value.m33};
+    vec3 scale{std::hypot(row_x.x, row_x.y, row_x.z), std::hypot(row_y.x, row_y.y, row_y.z), std::hypot(row_z.x, row_z.y, row_z.z)};
+    const auto valid_scale = [](float component)
     {
-        return component > 0.0 && component <= std::numeric_limits<float>::max();
+        return component > 0.0f && std::isfinite(component);
     };
-    if (!valid_scale(sx) || !valid_scale(sy) || !valid_scale(sz))
+    if (!valid_scale(scale.x) || !valid_scale(scale.y) || !valid_scale(scale.z))
     {
         return std::nullopt;
     }
-    vec3 scale{static_cast<float>(sx), static_cast<float>(sy), static_cast<float>(sz)};
-    vec3 x{static_cast<float>(value.m11 / sx), static_cast<float>(value.m12 / sx), static_cast<float>(value.m13 / sx)};
-    const vec3 y{static_cast<float>(value.m21 / sy), static_cast<float>(value.m22 / sy), static_cast<float>(value.m23 / sy)};
-    const vec3 z{static_cast<float>(value.m31 / sz), static_cast<float>(value.m32 / sz), static_cast<float>(value.m33 / sz)};
+    vec3 x{normalize(row_x)};
+    const vec3 y{normalize(row_y)};
+    const vec3 z{normalize(row_z)};
     constexpr float tolerance{1.0e-5f};
     if (std::abs(dot(x, y)) > tolerance || std::abs(dot(y, z)) > tolerance || std::abs(dot(z, x)) > tolerance)
     {

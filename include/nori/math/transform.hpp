@@ -36,7 +36,8 @@ inline constexpr transform transform::identity{
 [[nodiscard]] vec3 transform_point(vec3 value, const transform& pose) noexcept;
 [[nodiscard]] vec3 transform_direction(vec3 value, const transform& pose) noexcept;
 
-// 유한한 affine TRS만 지원, 영 스케일 및 전단 거절, 음의 determinant는 X축에 부호 배정
-// 정규화한 회전 기저의 직교성 및 재구성 성분별 오차 1e-5 이하
+// 유한한 affine TRS만 지원, 영 스케일, float 범위를 벗어나는 스케일 및 전단 거절
+// 음의 determinant는 X축에 부호 배정
+// 정규화한 회전 기저의 내적 절댓값 및 재구성한 회전 기저와의 성분별 절대 오차 1e-5 이하
 [[nodiscard]] std::optional<transform> to_transform(const mat4& value) noexcept;
 }
