@@ -1,0 +1,511 @@
+#include <algorithm>
+#include <array>
+#include <cstdint>
+#include <iterator>
+#include <memory>
+#include <utility>
+#include <vector>
+
+#include <gtest/gtest.h>
+
+#include <nori/core/slot_map.hpp>
+
+#include "handle_test_helpers.hpp"
+
+namespace
+{
+using test_slot_map = nori::core::slot_map<test_handle, std::uint32_t>;
+
+class copy_only_value
+{
+public:
+    explicit copy_only_value(int initial_value) :
+        value{initial_value}
+    {
+    }
+
+    copy_only_value(const copy_only_value&) = default;
+    copy_only_value& operator=(const copy_only_value&) = delete;
+
+    int value;
+};
+
+class non_movable_value
+{
+public:
+    explicit non_movable_value(int initial_value) :
+        value{initial_value}
+    {
+    }
+
+    non_movable_value(const non_movable_value&) = delete;
+    non_movable_value(non_movable_value&&) = delete;
+    non_movable_value& operator=(const non_movable_value&) = delete;
+    non_movable_value& operator=(non_movable_value&&) = delete;
+
+    int value;
+};
+
+using copy_only_slot_map = nori::core::slot_map<test_handle, copy_only_value>;
+using non_movable_slot_map = nori::core::slot_map<test_handle, non_movable_value>;
+using move_only_slot_map = nori::core::slot_map<test_handle, std::unique_ptr<int>>;
+
+TEST(slot_map_test, subscript_matches_at_for_const_and_mutable_access)
+{
+    test_slot_map values;
+    const test_handle first{values.emplace(10)};
+    const test_handle second{values.emplace(20)};
+    values[first] = 42;
+
+    const test_slot_map& const_values{values};
+    EXPECT_EQ(const_values[first], 42);
+    EXPECT_EQ(const_values[second], 20);
+    EXPECT_EQ(&values[first], &values.at(first));
+    EXPECT_EQ(&const_values[first], &const_values.at(first));
+
+    values.erase(first);
+    const test_handle replacement{values.emplace(30)};
+    values[replacement] = 50;
+    EXPECT_EQ(const_values[replacement], 50);
+    EXPECT_EQ(const_values[second], 20);
+}
+
+TEST(slot_map_test, iteration_skips_erased_slots)
+{
+    test_slot_map values;
+    const test_handle first{values.emplace(10)};
+    const test_handle second{values.emplace(20)};
+    const test_handle third{values.emplace(30)};
+    const test_handle fourth{values.emplace(40)};
+    const test_handle fifth{values.emplace(50)};
+    values.erase(first);
+    values.erase(third);
+    values.erase(fifth);
+
+    std::vector<std::pair<test_handle, std::uint32_t>> entries;
+    for (const auto& [h, value] : values)
+    {
+        entries.emplace_back(h, value);
+    }
+    const std::vector<std::pair<test_handle, std::uint32_t>> expected{{second, 20}, {fourth, 40}};
+    EXPECT_EQ(entries, expected);
+
+    entries.clear();
+    const test_slot_map& const_values{values};
+    for (const auto& [h, value] : const_values)
+    {
+        entries.emplace_back(h, value);
+    }
+    EXPECT_EQ(entries, expected);
+}
+
+TEST(slot_map_test, mutable_iteration_updates_stored_values)
+{
+    test_slot_map values;
+    const test_handle first{values.emplace(20)};
+    const test_handle second{values.emplace(40)};
+
+    for (auto& [_, value] : values)
+    {
+        ++value;
+    }
+
+    EXPECT_EQ(values.at(first), 21u);
+    EXPECT_EQ(values.at(second), 41u);
+}
+
+TEST(slot_map_test, empty_map_has_no_entries)
+{
+    test_slot_map values;
+    const test_handle first{values.emplace(20)};
+    const test_handle second{values.emplace(40)};
+    const test_slot_map& const_values{values};
+
+    values.erase(first);
+    values.erase(second);
+
+    EXPECT_TRUE(values.empty());
+    EXPECT_EQ(values.begin(), values.end());
+    EXPECT_EQ(const_values.begin(), const_values.end());
+}
+
+TEST(slot_map_test, iterator_converts_to_const_iterator_at_same_position)
+{
+    test_slot_map values;
+    const test_handle removed{values.emplace(10)};
+    const test_handle first{values.emplace(20)};
+    values.emplace(30);
+    values.erase(removed);
+    auto it{values.begin()};
+    test_slot_map::const_iterator converted{it};
+    EXPECT_EQ(converted->first, first);
+    EXPECT_EQ(&*converted, &*it);
+    EXPECT_EQ(it, converted);
+    EXPECT_EQ(converted, it);
+    EXPECT_EQ(std::ranges::distance(it, values.cend()), 2);
+    it->second = 40;
+    EXPECT_EQ(converted->second, 40);
+    ++it;
+    EXPECT_NE(it, converted);
+    EXPECT_NE(converted, it);
+    ++converted;
+    EXPECT_EQ(it, converted);
+    ++it;
+    ++converted;
+    EXPECT_EQ(it, values.cend());
+    EXPECT_EQ(converted, values.end());
+
+    const test_slot_map::iterator singular;
+    const test_slot_map::const_iterator const_singular{singular};
+    EXPECT_EQ(singular, const_singular);
+}
+
+TEST(slot_map_test, erased_handle_remains_invalid)
+{
+    test_slot_map values;
+
+    EXPECT_TRUE(values.empty());
+    EXPECT_FALSE(values.contains({}));
+    EXPECT_FALSE(values.contains(test_handle{999, 1}));
+    const test_handle first{values.emplace(10)};
+    const test_handle second{values.emplace(20)};
+
+    EXPECT_FALSE(values.empty());
+    EXPECT_EQ(values.size(), 2);
+    EXPECT_TRUE(values.contains(first));
+    EXPECT_TRUE(values.contains(second));
+    EXPECT_EQ(values.at(first), 10);
+    EXPECT_EQ(values.at(second), 20);
+
+    values.erase(first);
+    EXPECT_EQ(values.size(), 1);
+    EXPECT_FALSE(values.contains(first));
+
+    const test_handle replacement{values.emplace(30)};
+    EXPECT_NE(replacement, first);
+    EXPECT_FALSE(values.contains(first));
+    EXPECT_TRUE(values.contains(replacement));
+    EXPECT_EQ(values.at(replacement), 30);
+}
+
+TEST(slot_map_test, clear_on_empty_map_preserves_handle_invalidation)
+{
+    test_slot_map values;
+    values.clear();
+    EXPECT_TRUE(values.empty());
+    EXPECT_EQ(values.begin(), values.end());
+
+    const test_handle first{values.emplace(10)};
+    values.erase(first);
+    values.clear();
+    values.clear();
+    const test_handle replacement{values.emplace(20)};
+    EXPECT_NE(replacement, first);
+    EXPECT_EQ(values[replacement], 20);
+}
+
+TEST(slot_map_test, clear_invalidates_handles)
+{
+    test_slot_map values;
+    const std::array handles{values.emplace(10), values.emplace(20), values.emplace(30)};
+    values.erase(handles[1]);
+    values.clear();
+    values.clear();
+    EXPECT_TRUE(values.empty());
+    EXPECT_EQ(values.size(), 0);
+    EXPECT_EQ(values.begin(), values.end());
+
+    const std::array replacements{values.emplace(40), values.emplace(50), values.emplace(60)};
+    for (const auto handle : replacements)
+    {
+        EXPECT_TRUE(values.contains(handle));
+    }
+    EXPECT_EQ(values.size(), replacements.size());
+    for (const auto handle : handles)
+    {
+        EXPECT_FALSE(values.contains(handle));
+    }
+}
+
+TEST(slot_map_test, clear_destroys_values)
+{
+    nori::core::slot_map<test_handle, std::shared_ptr<int>> values;
+    const test_handle first{values.emplace(std::make_shared<int>(10))};
+    const test_handle removed{values.emplace(std::make_shared<int>(20))};
+    const test_handle last{values.emplace(std::make_shared<int>(30))};
+    const std::weak_ptr<int> first_value{values[first]};
+    const std::weak_ptr<int> last_value{values[last]};
+    values.erase(removed);
+    values.clear();
+    EXPECT_TRUE(first_value.expired());
+    EXPECT_TRUE(last_value.expired());
+    EXPECT_TRUE(values.empty());
+}
+
+TEST(slot_map_test, insert_and_erase_preserve_other_value_addresses)
+{
+    test_slot_map values;
+    const test_handle first{values.emplace(10)};
+    const test_handle second{values.emplace(20)};
+    const auto original_address{reinterpret_cast<std::uintptr_t>(&values.at(first))};
+    std::uint32_t& original_value{values.at(first)};
+
+    for (std::uint32_t i{0}; i < 4096; ++i)
+    {
+        values.emplace(i);
+    }
+    ASSERT_EQ(reinterpret_cast<std::uintptr_t>(&values.at(first)), original_address);
+    original_value = 42;
+    EXPECT_EQ(values.at(first), 42);
+
+    values.erase(second);
+    const test_handle replacement{values.emplace(30)};
+    EXPECT_NE(replacement, second);
+    EXPECT_EQ(reinterpret_cast<std::uintptr_t>(&values.at(first)), original_address);
+    EXPECT_EQ(original_value, 42);
+    EXPECT_EQ(values.at(replacement), 30);
+}
+
+TEST(slot_map_test, copy_preserves_empty_state_and_invalid_handles)
+{
+    test_slot_map source;
+    test_slot_map constructed{source};
+    EXPECT_TRUE(constructed.empty());
+    EXPECT_EQ(constructed.begin(), constructed.end());
+    EXPECT_EQ(constructed.at(constructed.emplace(10)), 10);
+
+    test_slot_map assigned;
+    assigned.emplace(20);
+    assigned = source;
+    EXPECT_EQ(assigned.size(), 0);
+    EXPECT_EQ(assigned.begin(), assigned.end());
+    EXPECT_EQ(assigned.at(assigned.emplace(30)), 30);
+    EXPECT_TRUE(source.empty());
+
+    const test_handle removed{source.emplace(40)};
+    source.erase(removed);
+    test_slot_map copied_slots{source};
+    EXPECT_TRUE(copied_slots.empty());
+    EXPECT_EQ(copied_slots.begin(), copied_slots.end());
+    EXPECT_FALSE(copied_slots.contains(removed));
+    EXPECT_EQ(copied_slots.at(copied_slots.emplace(50)), 50);
+    EXPECT_EQ(source.at(source.emplace(60)), 60);
+    EXPECT_FALSE(copied_slots.contains(removed));
+    EXPECT_FALSE(source.contains(removed));
+}
+
+TEST(slot_map_test, copy_preserves_handles_and_independence)
+{
+    for (const bool uses_assignment : {false, true})
+    {
+        test_slot_map source;
+        const test_handle stale{source.emplace(10)};
+        source.erase(stale);
+        const test_handle current{source.emplace(20)};
+        const test_handle first_free{source.emplace(30)};
+        const test_handle second_free{source.emplace(40)};
+        const test_handle last{source.emplace(50)};
+        source.erase(first_free);
+        source.erase(second_free);
+
+        test_slot_map copy{source};
+        if (uses_assignment)
+        {
+            copy.emplace(99);
+            copy = source;
+        }
+        EXPECT_EQ(copy.size(), source.size());
+        EXPECT_FALSE(copy.contains(stale));
+        EXPECT_FALSE(copy.contains(first_free));
+        EXPECT_FALSE(copy.contains(second_free));
+        ASSERT_TRUE(copy.contains(current));
+        ASSERT_TRUE(copy.contains(last));
+        EXPECT_EQ(copy.at(current), 20);
+        EXPECT_EQ(copy.at(last), 50);
+        EXPECT_NE(&copy.at(current), &source.at(current));
+        copy.at(current) = 60;
+        copy.erase(last);
+        EXPECT_EQ(source.at(current), 20);
+        EXPECT_TRUE(source.contains(last));
+
+        const test_handle copy_last{copy.emplace(70)};
+        EXPECT_NE(copy_last, last);
+        EXPECT_FALSE(copy.contains(last));
+        const test_handle copy_second{copy.emplace(80)};
+        const test_handle copy_first{copy.emplace(90)};
+        EXPECT_EQ(copy.at(copy_last), 70);
+        EXPECT_EQ(copy.at(copy_second), 80);
+        EXPECT_EQ(copy.at(copy_first), 90);
+        EXPECT_FALSE(copy.contains(first_free));
+        EXPECT_FALSE(copy.contains(second_free));
+        EXPECT_EQ(source.at(source.emplace(80)), 80);
+        EXPECT_EQ(source.at(source.emplace(90)), 90);
+        EXPECT_EQ(source.at(last), 50);
+    }
+}
+
+TEST(slot_map_test, copy_supports_values_without_copy_assignment)
+{
+    copy_only_slot_map source;
+    const test_handle first{source.emplace(10)};
+    copy_only_slot_map constructed{source};
+    copy_only_slot_map assigned;
+    assigned.emplace(99);
+    assigned = source;
+    EXPECT_EQ(constructed.at(first).value, 10);
+    EXPECT_EQ(assigned.at(first).value, 10);
+    assigned.at(first).value = 20;
+    EXPECT_EQ(source.at(first).value, 10);
+    EXPECT_EQ(constructed.at(first).value, 10);
+}
+
+TEST(slot_map_test, move_leaves_empty_maps_usable)
+{
+    test_slot_map source;
+    test_slot_map moved{std::move(source)};
+    EXPECT_TRUE(moved.empty());
+    EXPECT_EQ(moved.begin(), moved.end());
+    EXPECT_EQ(source.begin(), source.end());
+    EXPECT_EQ(source.at(source.emplace(10)), 10);
+
+    test_slot_map assigned;
+    assigned.emplace(20);
+    assigned = std::move(moved);
+    EXPECT_TRUE(assigned.empty());
+    EXPECT_EQ(assigned.begin(), assigned.end());
+    EXPECT_EQ(moved.at(moved.emplace(30)), 30);
+    EXPECT_EQ(assigned.at(assigned.emplace(40)), 40);
+}
+
+TEST(slot_map_test, move_construction_preserves_handles_and_addresses)
+{
+    test_slot_map source;
+    const test_handle first{source.emplace(10)};
+    const test_handle removed{source.emplace(20)};
+    source.erase(removed);
+    const auto address{&source.at(first)};
+
+    test_slot_map moved{std::move(source)};
+    EXPECT_EQ(moved.size(), 1);
+    EXPECT_EQ(&moved.at(first), address);
+    EXPECT_FALSE(moved.contains(removed));
+    const test_handle reused{moved.emplace(30)};
+    EXPECT_NE(reused, removed);
+    EXPECT_FALSE(moved.contains(removed));
+    EXPECT_EQ(moved.at(reused), 30);
+
+    EXPECT_EQ(source.size(), 0);
+    EXPECT_TRUE(source.empty());
+    EXPECT_EQ(source.begin(), source.end());
+    EXPECT_FALSE(source.contains(first));
+    const test_handle fresh{source.emplace(40)};
+    EXPECT_EQ(source.at(fresh), 40);
+    EXPECT_EQ(source.begin()->first, fresh);
+    EXPECT_EQ(std::ranges::distance(source), 1);
+    source.erase(fresh);
+    EXPECT_TRUE(source.empty());
+    EXPECT_EQ(moved.at(first), 10);
+}
+
+TEST(slot_map_test, move_assignment_preserves_handles_and_addresses)
+{
+    test_slot_map source;
+    const test_handle first{source.emplace(10)};
+    const test_handle removed{source.emplace(20)};
+    source.erase(removed);
+    const auto address{&source.at(first)};
+
+    test_slot_map moved;
+    moved.emplace(99);
+    moved.emplace(100);
+    moved = std::move(source);
+    EXPECT_EQ(moved.size(), 1);
+    EXPECT_EQ(&moved.at(first), address);
+    EXPECT_EQ(moved.at(first), 10);
+    const test_handle reused{moved.emplace(30)};
+    EXPECT_NE(reused, removed);
+    EXPECT_FALSE(moved.contains(removed));
+    EXPECT_EQ(moved.at(reused), 30);
+
+    EXPECT_TRUE(source.empty());
+    EXPECT_EQ(source.size(), 0);
+    EXPECT_EQ(source.begin(), source.end());
+    EXPECT_FALSE(source.contains(first));
+    const test_handle fresh{source.emplace(40)};
+    EXPECT_EQ(source.at(fresh), 40);
+    EXPECT_TRUE(source.contains(fresh));
+    EXPECT_EQ(std::ranges::distance(source), 1);
+    EXPECT_EQ(moved.at(first), 10);
+}
+
+TEST(slot_map_test, self_assignment_preserves_values_and_handle_validity)
+{
+    test_slot_map values;
+    const test_handle first{values.emplace(10)};
+    const test_handle removed{values.emplace(20)};
+    values.erase(removed);
+    const auto address{&values.at(first)};
+    test_slot_map& alias{values};
+
+    EXPECT_EQ(&(values = alias), &values);
+    EXPECT_EQ(values.size(), 1);
+    EXPECT_EQ(&values.at(first), address);
+    EXPECT_EQ(&(values = std::move(alias)), &values);
+    EXPECT_EQ(values.size(), 1);
+    EXPECT_EQ(&values.at(first), address);
+    const test_handle reused{values.emplace(30)};
+    EXPECT_NE(reused, removed);
+    EXPECT_FALSE(values.contains(removed));
+    EXPECT_EQ(values.at(reused), 30);
+}
+
+TEST(slot_map_test, move_preserves_move_only_values)
+{
+    move_only_slot_map source;
+    const test_handle first{source.emplace(std::make_unique<int>(10))};
+    const auto address{&source.at(first)};
+    const auto pointee{source.at(first).get()};
+    move_only_slot_map moved{std::move(source)};
+    EXPECT_TRUE(source.empty());
+    EXPECT_EQ(&moved.at(first), address);
+    EXPECT_EQ(moved.at(first).get(), pointee);
+
+    move_only_slot_map assigned;
+    assigned.emplace(std::make_unique<int>(99));
+    assigned = std::move(moved);
+    EXPECT_TRUE(moved.empty());
+    EXPECT_EQ(&assigned.at(first), address);
+    EXPECT_EQ(*assigned.at(first), 10);
+}
+
+TEST(slot_map_test, move_accepts_values_that_cannot_move)
+{
+    non_movable_slot_map source;
+    const test_handle first{source.emplace(10)};
+    const auto address{&source.at(first)};
+    for (int i{0}; i < 128; ++i)
+    {
+        source.emplace(i);
+    }
+    EXPECT_EQ(&source.at(first), address);
+    non_movable_slot_map moved{std::move(source)};
+    EXPECT_EQ(&moved.at(first), address);
+    EXPECT_TRUE(source.empty());
+    EXPECT_TRUE(source.contains(source.emplace(20)));
+
+    non_movable_slot_map assigned;
+    assigned.emplace(99);
+    assigned = std::move(moved);
+    EXPECT_TRUE(moved.empty());
+    EXPECT_EQ(&assigned.at(first), address);
+    assigned.erase(first);
+    const test_handle reused{assigned.emplace(30)};
+    EXPECT_NE(reused, first);
+    EXPECT_EQ(assigned.at(reused).value, 30);
+    assigned.clear();
+    EXPECT_TRUE(assigned.empty());
+    EXPECT_FALSE(assigned.contains(reused));
+    const test_handle after_clear{assigned.emplace(40)};
+    EXPECT_EQ(assigned[after_clear].value, 40);
+}
+} // namespace

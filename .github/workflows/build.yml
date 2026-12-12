@@ -1,0 +1,88 @@
+name: build
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+concurrency:
+  group: build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: windows release x64 (msvc 145)
+            os: windows-2025-vs2026
+            workflow: windows-verify
+            configure-preset: windows-msvc-x64
+          - name: linux release x64 (gcc 16)
+            os: ubuntu-26.04
+            workflow: linux-verify
+            configure-preset: linux-gcc-x64
+            build-preset: linux-x64-release
+          - name: windows debug x64 (msvc 145)
+            os: windows-2025-vs2026
+            workflow: windows-dev
+            configure-preset: windows-msvc-x64
+          - name: linux debug x64 (gcc 16)
+            os: ubuntu-26.04
+            workflow: linux-dev
+            configure-preset: linux-gcc-x64
+            build-preset: linux-x64-debug
+
+    steps:
+      - name: checkout
+        uses: actions/checkout@v7
+
+      - name: setup cmake
+        uses: lukka/get-cmake@latest
+        with:
+          cmakeVersion: "4.5.1"
+
+      - name: install gcc 16
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes gcc-16 g++-16
+
+      - name: cache cmake dependencies
+        uses: actions/cache@v6
+        with:
+          path: build/${{ matrix.configure-preset }}/_deps
+          key: ${{ runner.os }}-${{ matrix.configure-preset }}-deps-${{ hashFiles('CMakeLists.txt', 'CMakePresets.json', '**/CMakeLists.txt', 'cmake/**/*.cmake') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ matrix.configure-preset }}-deps-
+
+      - name: setup MSVC
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: run cmake workflow
+        if: runner.os == 'Windows'
+        run: cmake --workflow --preset ${{ matrix.workflow }}
+
+      - name: configure with gcc 16
+        if: runner.os == 'Linux'
+        run: cmake --preset ${{ matrix.configure-preset }} -DCMAKE_C_COMPILER=gcc-16 -DCMAKE_CXX_COMPILER=g++-16
+
+      - name: build and test
+        if: runner.os == 'Linux'
+        run: |
+          cmake --build --preset ${{ matrix.build-preset }}
+          ctest --preset ${{ matrix.build-preset }}
