@@ -1,0 +1,13 @@
+include_guard(GLOBAL)
+
+function(nori_add_test target library labels)
+    cmake_parse_arguments(PARSE_ARGV 3 test "" "" "SOURCES;PROPERTIES;LIBRARIES;INCLUDE_DIRECTORIES")
+    add_executable(${target} ${test_SOURCES})
+    if(test_INCLUDE_DIRECTORIES)
+        target_include_directories(${target} PRIVATE ${test_INCLUDE_DIRECTORIES})
+    endif()
+    nori_configure_target(${target})
+    target_link_libraries(${target} PRIVATE ${library} GTest::gtest_main ${test_LIBRARIES})
+    add_test(NAME ${target} COMMAND ${target})
+    set_tests_properties(${target} PROPERTIES LABELS "${labels}" ${test_PROPERTIES})
+endfunction()
