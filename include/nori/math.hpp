@@ -1,0 +1,15 @@
+#pragma once
+#include <nori/math/basic_vector.hpp>
+#include <nori/math/bvh.hpp>
+#include <nori/math/curve.hpp>
+#include <nori/math/easing.hpp>
+#include <nori/math/geometry.hpp>
+#include <nori/math/hash_grid.hpp>
+#include <nori/math/integer_vector.hpp>
+#include <nori/math/intersection.hpp>
+#include <nori/math/matrix.hpp>
+#include <nori/math/noise.hpp>
+#include <nori/math/quaternion.hpp>
+#include <nori/math/random.hpp>
+#include <nori/math/transform.hpp>
+#include <nori/math/vector.hpp>
