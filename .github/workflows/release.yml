@@ -1,0 +1,169 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  verify-version:
+    name: verify release version
+    runs-on: ubuntu-26.04
+
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+
+    steps:
+      - name: checkout
+        uses: actions/checkout@v7
+
+      - name: verify release version
+        id: version
+        shell: pwsh
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          $content = Get-Content CMakeLists.txt -Raw
+          if ($content -notmatch '(?i)project\(\s*nori\s+VERSION\s+([0-9]+\.[0-9]+\.[0-9]+)\b') {
+              throw 'Could not determine the project version from CMakeLists.txt.'
+          }
+
+          $projectVersion = $Matches[1]
+          $tagVersion = $env:TAG_NAME.TrimStart('v')
+          if ($projectVersion -ne $tagVersion) {
+              throw "Tag version $tagVersion does not match project version $projectVersion."
+          }
+
+          "version=$projectVersion" >> $env:GITHUB_OUTPUT
+
+  package:
+    name: ${{ matrix.name }}
+    needs: verify-version
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: package windows x64 (msvc 14.5)
+            os: windows-2025-vs2026
+            workflow: windows-package
+            configure-preset: windows-package-x64
+            artifact-name: windows-release-x64
+            sdk-package-pattern: nori-*-windows-x64-msvc-14.5.zip
+            skill-package-pattern: nori-skill-*-windows-x64.zip
+          - name: package linux x64 (gcc 16)
+            os: ubuntu-26.04
+            workflow: linux-package
+            configure-preset: linux-package-x64
+            artifact-name: linux-release-x64
+            sdk-package-pattern: nori-*-linux-x64-gcc-16.tar.gz
+            skill-package-pattern: nori-skill-*-linux-x64.tar.gz
+
+    steps:
+      - name: checkout
+        uses: actions/checkout@v7
+
+      - name: setup cmake
+        uses: lukka/get-cmake@latest
+        with:
+          cmakeVersion: "4.5.1"
+
+      - name: install gcc 16
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes gcc-16 g++-16
+
+      - name: cache cmake dependencies
+        uses: actions/cache@v6
+        with:
+          path: build/${{ matrix.configure-preset }}/_deps
+          key: ${{ runner.os }}-${{ matrix.configure-preset }}-deps-${{ hashFiles('CMakeLists.txt', 'CMakePresets.json', '**/CMakeLists.txt', 'cmake/**/*.cmake') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ matrix.configure-preset }}-deps-
+
+      - name: setup MSVC
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: build and package
+        run: cmake --workflow --preset ${{ matrix.workflow }}
+
+      - name: upload release packages
+        uses: actions/upload-artifact@v6
+        with:
+          name: ${{ matrix.artifact-name }}
+          path: |
+            build/${{ matrix.configure-preset }}/${{ matrix.sdk-package-pattern }}
+            build/${{ matrix.configure-preset }}/${{ matrix.skill-package-pattern }}
+          if-no-files-found: error
+
+  publish:
+    name: publish release
+    needs:
+      - verify-version
+      - package
+    runs-on: ubuntu-26.04
+
+    steps:
+      - name: download release packages
+        uses: actions/download-artifact@v7
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: verify release packages
+        shell: bash
+        env:
+          VERSION: ${{ needs.verify-version.outputs.version }}
+        run: |
+          shopt -s nullglob
+          packages=(artifacts/*.zip artifacts/*.tar.gz)
+          if (( ${#packages[@]} != 4 )); then
+            echo "Expected exactly four release packages in artifacts, but found ${#packages[@]}." >&2
+            exit 1
+          fi
+          test -f "artifacts/nori-$VERSION-windows-x64-msvc-14.5.zip"
+          test -f "artifacts/nori-$VERSION-linux-x64-gcc-16.tar.gz"
+          test -f "artifacts/nori-skill-$VERSION-windows-x64.zip"
+          test -f "artifacts/nori-skill-$VERSION-linux-x64.tar.gz"
+
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          tar -xzf "artifacts/nori-skill-$VERSION-linux-x64.tar.gz" -C "$tmp"
+          for f in \
+            nori/SKILL.md \
+            nori/LICENSE \
+            nori/THIRD_PARTY_NOTICES.txt \
+            nori/scripts/nori \
+            nori/scripts/libdxcompiler.so
+          do
+            test -s "$tmp/$f"
+          done
+          test -x "$tmp/nori/scripts/nori"
+          readelf -d "$tmp/nori/scripts/nori" | grep -Eq 'R(UN)?PATH.*\$ORIGIN(:|\])'
+          output="$(printf '{"method":"batch","params":{"operations":[]}}' | "$tmp/nori/scripts/nori")"
+          if [[ "$output" != '{"result":[]}' ]]; then
+            echo "Unexpected nori CLI output: $output" >&2
+            exit 1
+          fi
+
+      - name: create github release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG_NAME: ${{ github.ref_name }}
+          VERSION: ${{ needs.verify-version.outputs.version }}
+        run: |
+          gh release create "$TAG_NAME" artifacts/*.zip artifacts/*.tar.gz \
+              --verify-tag \
+              --title "nori $VERSION" \
+              --generate-notes

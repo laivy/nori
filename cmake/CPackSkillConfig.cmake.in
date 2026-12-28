@@ -1,0 +1,5 @@
+include("${CMAKE_CURRENT_LIST_DIR}/CPackConfig.cmake")
+
+set(CPACK_INSTALL_CMAKE_PROJECTS "@PROJECT_BINARY_DIR@;@PROJECT_NAME@;skill;/")
+set(CPACK_INCLUDE_TOPLEVEL_DIRECTORY OFF)
+set(CPACK_PACKAGE_FILE_NAME "nori-skill-@PROJECT_VERSION@-@nori_package_system@-@nori_package_arch@")
